@@ -1,0 +1,53 @@
+services:
+  go-dev:
+    image: golang:1.24-bookworm # 使用官方Go镜像
+    container_name: go-dev
+    volumes:
+      - .:/app
+      - go-pkg:/go/pkg/
+    working_dir: /app
+    command: >
+      sh -c "
+      go env -w GOPROXY=https://goproxy.cn,direct && 
+      go mod download &&
+      go install github.com/air-verse/air@latest &&
+      air
+      "
+    ports:
+      - "12306:12306"
+    depends_on:
+      mysql-dev:
+        condition: service_healthy # 等待MySQL就绪[3](@ref)
+    environment:
+      APP_PORT: 12306
+      DB_HOST: mysql-dev
+      DB_PORT: 3306
+      DB_USER: admin
+      DB_PASSWORD: "2252707"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "localhost:12306/ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  mysql-dev:
+    image: mysql:8.0
+    container_name: mysql-dev
+    environment:
+      MYSQL_ROOT_PASSWORD: "123@!@*&^?><@*12^@#&^"
+      MYSQL_DATABASE: excourt
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: "2252707"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+    ports:
+      - "3306:3306"
+
+volumes:
+  go-pkg: # 避免重复下载依赖
+  mysql_data:
