@@ -2,6 +2,24 @@ package database
 
 import (
 	"time"
+
+	"gorm.io/gorm"
+)
+
+type CampusType string
+
+const (
+	JiaDing CampusType = "JiaDing"
+	SiPing  CampusType = "SiPing"
+	Huxi    CampusType = "Huxi"
+	HuBei   CampusType = "HuBei"
+)
+
+type CourtState string
+
+const (
+	NotOwned CourtState = "not_owned"
+	Owned    CourtState = "owned"
 )
 
 type Court struct {
@@ -17,17 +35,26 @@ type Court struct {
 }
 
 func FetchOwnedCourts(studentID string, pagination Pagination) ([]Court, int64, error) {
-	// 查询学生拥有的场地总数
 	var total int64
-	if err := DB.Model(&Court{}).Where("owner_id = ? AND state = ?", studentID, "owned").Count(&total).Error; err != nil {
-		return nil, 0, err
-	}
-	// 查询学生拥有的场地列表
 	var courts []Court
-	if err := DB.Where("owner_id = ? AND state = ?", studentID, "owned").
-		Offset(pagination.Offset()).
-		Limit(pagination.Limit()).Find(&courts).Error; err != nil {
-		return nil, 0, err
+
+	e := DB.Transaction(func(tx *gorm.DB) error {
+		// 查询学生拥有的场地总数
+		if err := tx.Model(&Court{}).Where("owner_id = ? AND state = ?", studentID, "owned").Count(&total).Error; err != nil {
+			return err
+		}
+		// 查询学生拥有的场地列表
+		if err := tx.Where("owner_id = ? AND state = ?", studentID, Owned).
+			Order("date ASC, time ASC").
+			Offset(pagination.Offset()).
+			Limit(pagination.Limit()).
+			Find(&courts).Error; err != nil {
+			return err
+		}
+		return nil
+	})
+	if e != nil {
+		return nil, 0, e
 	}
 	return courts, total, nil
 }
