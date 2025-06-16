@@ -1,0 +1,7 @@
+service:
+  service: "demo"
+  log_level: debug
+  log_file_name: "log/excourt.log"
+  log_max_size: 10
+  log_max_age: 3
+  log_max_backups: 50

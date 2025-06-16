@@ -8,7 +8,8 @@ services:
     working_dir: /app
     command: >
       sh -c "
-      go env -w GOPROXY=https://goproxy.cn,direct && 
+      go env -w GOPROXY=https://goproxy.cn,direct &&
+      go env -w GOFLAGS=-buildvcs=false &&
       go mod download &&
       go install github.com/air-verse/air@latest &&
       air
@@ -24,6 +25,8 @@ services:
       DB_PORT: 3306
       DB_USER: admin
       DB_PASSWORD: "2252707"
+      DB_NAME: excourt
+      GO_ENV: "dev"
     healthcheck:
       test: ["CMD", "curl", "--fail", "localhost:12306/ping"]
       interval: 5s
