@@ -17,3 +17,12 @@ func RegisterStudent(student *Student) error {
 	result := DB.Create(student)
 	return result.Error
 }
+
+func GetStudentByID(id string) (*Student, error) {
+	var student Student
+	result := DB.Where("id = ?", id).First(&student)
+	if result.Error != nil {
+		return nil, result.Error
+	}
+	return &student, nil
+}

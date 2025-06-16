@@ -9,6 +9,21 @@ type CommonResponse struct {
 	Msg   string `json:"msg"`
 }
 
+// StudentLoginReq defines model for StudentLoginReq.
+type StudentLoginReq struct {
+	// Id 学生学号
+	Id string `json:"id"`
+
+	// Password 学生密码
+	Password string `json:"password"`
+}
+
+// StudentLoginResp defines model for StudentLoginResp.
+type StudentLoginResp struct {
+	// AccessToken JWT访问令牌
+	AccessToken string `json:"access_token"`
+}
+
 // StudentRegisterReq defines model for StudentRegisterReq.
 type StudentRegisterReq struct {
 	// Id 学生学号
@@ -31,6 +46,9 @@ type StudentRegisterReq struct {
 type StudentRegisterResp struct {
 	Status bool `json:"status"`
 }
+
+// LoginStudentJSONRequestBody defines body for LoginStudent for application/json ContentType.
+type LoginStudentJSONRequestBody = StudentLoginReq
 
 // RegisterStudentJSONRequestBody defines body for RegisterStudent for application/json ContentType.
 type RegisterStudentJSONRequestBody = StudentRegisterReq

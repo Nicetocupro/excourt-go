@@ -5,3 +5,4 @@ service:
   log_max_size: 10
   log_max_age: 3
   log_max_backups: 50
+  jwt_secret: "your-256-bit-secret"

@@ -26,6 +26,27 @@ paths:
                     properties:
                       Data:
                         $ref: "#/components/schemas/StudentRegisterResp"
+  /LoginStudent:
+    post:
+      operationId: LoginStudent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentLoginReq"
+      responses:
+        "200":
+          description: 学生登录成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/StudentLoginResp"
   /Ping:
     get:
       operationId: Ping
@@ -79,3 +100,23 @@ components:
         - name
         - nickname
         - password
+    StudentLoginReq:
+      type: object
+      properties:
+        id:
+          type: string
+          description: "学生学号"
+        password:
+          type: string
+          description: "学生密码"
+      required:
+        - id
+        - password
+    StudentLoginResp:
+      type: object
+      properties:
+        access_token:
+          type: string
+          description: "JWT访问令牌"
+      required:
+        - access_token

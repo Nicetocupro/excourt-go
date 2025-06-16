@@ -31,9 +31,10 @@ type Service struct {
 	Name          string `yaml:"service"`
 	LogLevel      string `yaml:"log_level"`
 	LogFileName   string `yaml:"log_file_name"`
-	LogMaxSize    int    `yaml:"log_max_size"`    // in MB
-	LogMaxAge     int    `yaml:"log_max_age"`     // in days
-	LogMaxBackups int    `yaml:"log_max_backups"` // number of backups to keep
+	LogMaxSize    int    `yaml:"log_max_size"`                  // in MB
+	LogMaxAge     int    `yaml:"log_max_age"`                   // in days
+	LogMaxBackups int    `yaml:"log_max_backups"`               // number of backups to keep
+	JWTSecret     string `yaml:"jwt_secret" validate:"nonzero"` // JWT signing secret
 }
 
 func initConf() {

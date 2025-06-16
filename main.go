@@ -1,6 +1,7 @@
 package main
 
 import (
+	"excourt/config"
 	"excourt/config/logger"
 	"excourt/handler/middleware"
 	v1 "excourt/handler/v1"
@@ -17,10 +18,12 @@ import (
 func main() {
 	logger.InitLogger()
 
-	handler := v1.NewExCourtServer()
+	conf := config.GetConf()
+	handler := v1.NewExCourtServer(conf.Service.JWTSecret)
 	server := echo.New()
-	server.Use(middleware.Logger)
 	server.HTTPErrorHandler = v1.HTTPErrorHandler
+	server.Use(middleware.Logger)
+	server.Use(middleware.JWT([]byte(conf.Service.JWTSecret)))
 	v1.RegisterHandlersWithBaseURL(server, handler, "/api/v1")
 
 	port := os.Getenv("APP_PORT")

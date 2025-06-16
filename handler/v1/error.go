@@ -1,6 +1,7 @@
 package v1
 
 import (
+	"fmt"
 	"net/http"
 
 	"github.com/labstack/echo/v4"
@@ -9,6 +10,7 @@ import (
 type ApiError struct {
 	Code int
 	Err  string
+	Msg  string
 }
 
 type GenericErr struct {
@@ -17,12 +19,16 @@ type GenericErr struct {
 }
 
 var (
-	ErrNotRegister    = NewApiError(10000, "student not registered")
-	ErrStudentExists  = NewApiError(10001, "student already exists")
-	ErrMissingFields  = NewApiError(10002, "missing required fields")
-	ErrRegisterFailed = NewApiError(10003, "failed to register student")
-	BadRequest        = NewGenericError(http.StatusBadRequest, "bad request")
-	InnerError        = NewGenericError(http.StatusInternalServerError, "inner error")
+	ErrNotRegister     = NewApiError(10000, "student not registered")
+	ErrStudentExists   = NewApiError(10001, "student already exists")
+	ErrMissingFields   = NewApiError(10002, "missing required fields")
+	ErrRegisterFailed  = NewApiError(10003, "failed to register student")
+	ErrStudentNotFound = NewApiError(10004, "student not found")
+	ErrInvalidPassword = NewApiError(10005, "invalid password")
+	ErrMissingToken    = NewApiError(10006, "missing token")
+	ErrInvalidToken    = NewApiError(10007, "invalid token")
+	BadRequest         = NewGenericError(http.StatusBadRequest, "bad request")
+	InnerError         = NewGenericError(http.StatusInternalServerError, "inner error")
 )
 
 func HTTPErrorHandler(err error, ctx echo.Context) {
@@ -39,7 +45,7 @@ func HTTPErrorHandler(err error, ctx echo.Context) {
 		})
 	default:
 		ctx.JSON(http.StatusInternalServerError, CommonResponse{
-			Ecode: -1,
+			Ecode: -2,
 			Msg:   err.Error(),
 		})
 	}
@@ -63,11 +69,11 @@ func (e GenericErr) WrapErr(err error) GenericErr {
 }
 
 func NewApiError(code int, msg string) ApiError {
-	return ApiError{Err: msg, Code: code}
+	return ApiError{Msg: msg, Code: code}
 }
 
 func (e ApiError) String() string {
-	return e.Err
+	return fmt.Sprintf("%s: %s", e.Msg, e.Err)
 }
 
 func (e ApiError) WrapErr(err error) ApiError {
