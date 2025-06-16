@@ -7,12 +7,12 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
-// Defines values for CourtsRespItemCampus.
+// Defines values for CourtsRecordItemCampus.
 const (
-	CourtsRespItemCampusHuBei   CourtsRespItemCampus = "HuBei"
-	CourtsRespItemCampusHuxi    CourtsRespItemCampus = "Huxi"
-	CourtsRespItemCampusJiaDing CourtsRespItemCampus = "JiaDing"
-	CourtsRespItemCampusSiPing  CourtsRespItemCampus = "SiPing"
+	CourtsRecordItemCampusHuBei   CourtsRecordItemCampus = "HuBei"
+	CourtsRecordItemCampusHuxi    CourtsRecordItemCampus = "Huxi"
+	CourtsRecordItemCampusJiaDing CourtsRecordItemCampus = "JiaDing"
+	CourtsRecordItemCampusSiPing  CourtsRecordItemCampus = "SiPing"
 )
 
 // Defines values for UploadCourtReqCampus.
@@ -29,10 +29,10 @@ type CommonResponse struct {
 	Msg   string `json:"msg"`
 }
 
-// CourtsRespItem defines model for CourtsRespItem.
-type CourtsRespItem struct {
+// CourtsRecordItem defines model for CourtsRecordItem.
+type CourtsRecordItem struct {
 	// Campus 校区
-	Campus CourtsRespItemCampus `json:"campus"`
+	Campus CourtsRecordItemCampus `json:"campus"`
 
 	// CourtNo 场地号
 	CourtNo string `json:"court_no"`
@@ -50,8 +50,8 @@ type CourtsRespItem struct {
 	Time int `json:"time"`
 }
 
-// CourtsRespItemCampus 校区
-type CourtsRespItemCampus string
+// CourtsRecordItemCampus 校区
+type CourtsRecordItemCampus string
 
 // ExchangeCourtReq defines model for ExchangeCourtReq.
 type ExchangeCourtReq struct {
@@ -80,8 +80,11 @@ type GetSendCourtResp struct {
 	Status bool `json:"status"`
 }
 
-// GetStudentCourtsReq defines model for GetStudentCourtsReq.
-type GetStudentCourtsReq struct {
+// ListOwnedCourtsReq defines model for ListOwnedCourtsReq.
+type ListOwnedCourtsReq struct {
+	// AllStudent 是否获取所有学生的记录,如果是否,那么获取当前学生
+	AllStudent bool `json:"all_student"`
+
 	// PageNumber 页码
 	PageNumber int `json:"page_number"`
 
@@ -89,9 +92,9 @@ type GetStudentCourtsReq struct {
 	PageSize int `json:"page_size"`
 }
 
-// GetStudentCourtsResp defines model for GetStudentCourtsResp.
-type GetStudentCourtsResp struct {
-	Courts []CourtsRespItem `json:"courts"`
+// ListOwnedCourtsResp defines model for ListOwnedCourtsResp.
+type ListOwnedCourtsResp struct {
+	Courts []CourtsRecordItem `json:"courts"`
 
 	// Total 总记录数
 	Total int `json:"total"`
@@ -183,8 +186,8 @@ type ExchangeCourtJSONRequestBody = ExchangeCourtReq
 // GetSendCourtJSONRequestBody defines body for GetSendCourt for application/json ContentType.
 type GetSendCourtJSONRequestBody = GetSendCourtReq
 
-// GetStudentCourtsJSONRequestBody defines body for GetStudentCourts for application/json ContentType.
-type GetStudentCourtsJSONRequestBody = GetStudentCourtsReq
+// ListOwnedCourtsJSONRequestBody defines body for ListOwnedCourts for application/json ContentType.
+type ListOwnedCourtsJSONRequestBody = ListOwnedCourtsReq
 
 // LoginStudentJSONRequestBody defines body for LoginStudent for application/json ContentType.
 type LoginStudentJSONRequestBody = StudentLoginReq

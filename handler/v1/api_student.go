@@ -172,14 +172,10 @@ func (s *ExCourtServer) LoginStudent(ctx echo.Context) error {
 	})
 }
 
-func (s *ExCourtServer) GetStudentCourts(ctx echo.Context) error {
-	if s == nil {
-		return InnerError.WrapErr(errors.New("server is nil"))
-	}
+func (s *ExCourtServer) ListOwnedCourts(ctx echo.Context) error {
 	w := ApiWrap(ctx)
-
 	// 获取并校验请求参数
-	var req GetStudentCourtsReq
+	var req ListOwnedCourtsReq
 	if err := ctx.Bind(&req); err != nil {
 		return BadRequest.WrapErr(err)
 	}
@@ -200,24 +196,30 @@ func (s *ExCourtServer) GetStudentCourts(ctx echo.Context) error {
 		Number: req.PageNumber,
 		Size:   req.PageSize,
 	}
-
+	dbReq := database.ListCourtRecordsReq{
+		StuID:      &studentID,
+		Pagination: pagination,
+	}
+	if req.AllStudent {
+		dbReq.StuID = &studentID
+	}
 	// 查询学生拥有的场地列表
-	courts, total, err := database.ListOwnedCourts(studentID, pagination)
+	courts, total, err := database.ListOwnedCourts(dbReq)
 	if err != nil {
 		return InnerError.WrapErr(err)
 	}
 
 	// 构造响应
-	response := GetStudentCourtsResp{
+	response := ListOwnedCourtsResp{
 		Total: int(total),
 	}
 
 	// 填充场地信息
 	response.Courts = lo.Map(courts,
-		func(court database.CourtRecord, _ int) CourtsRespItem {
-			return CourtsRespItem{
+		func(court database.CourtRecord, _ int) CourtsRecordItem {
+			return CourtsRecordItem{
 				Id:        court.ID,
-				Campus:    CourtsRespItemCampus(court.Campus),
+				Campus:    CourtsRecordItemCampus(court.Campus),
 				Date:      openapi_types.Date{Time: court.Date},
 				Time:      court.Time,
 				CourtNo:   court.No,

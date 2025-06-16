@@ -32,7 +32,7 @@ type CourtRecord struct {
 	Campus    string    `gorm:"type:enum('JiaDing','SiPing','Huxi','HuBei');not null"` // 场地所属校区
 	Date      time.Time `gorm:"type:date;not null"`                                    // 场地日期
 	Time      int       `gorm:"not null"`
-	No        string    `gorm:"size:50;not null"` // 场地号
+	No        string    `gorm:"size:64;not null"` // 场地号
 	OwnerID   string    `gorm:"size:10;not null;index"`
 	ForSend   bool      `gorm:"not null;default:false"`
 	QRCodeURL string    `gorm:"size:255"` // 场地码的URL
@@ -64,13 +64,21 @@ func CreateCourtOfferReq(req CourtOfferReq) error {
 	return DB.Create(&req).Error
 }
 
-func ListOwnedCourts(studentID string, pagination Pagination) ([]CourtRecord, int64, error) {
+type ListCourtRecordsReq struct {
+	Pagination Pagination
+	StuID      *string
+}
+
+func ListOwnedCourts(req ListCourtRecordsReq) ([]CourtRecord, int64, error) {
 	var total int64
 	var courts []CourtRecord
 
 	fn := func(tx *gorm.DB) error {
-		query := tx.Where("owner_id = ?", studentID).
-			Session(&gorm.Session{})
+		query := tx
+		if req.StuID != nil {
+			query = tx.Where("owner_id = ?", req.StuID)
+		}
+		query = query.Session(&gorm.Session{})
 		// 查询学生拥有的场地总数
 		if err := query.Model(&CourtRecord{}).
 			Count(&total).Error; err != nil {
@@ -79,8 +87,8 @@ func ListOwnedCourts(studentID string, pagination Pagination) ([]CourtRecord, in
 		// 查询学生拥有的场地列表
 		if err := query.
 			Order("date DESC").
-			Offset(pagination.Offset()).
-			Limit(pagination.Limit()).
+			Offset(req.Pagination.Offset()).
+			Limit(req.Pagination.Limit()).
 			Find(&courts).Error; err != nil {
 			return err
 		}
@@ -235,7 +243,7 @@ func CreateExCourt(req CourtExchangeRequest) error {
 			Status:      string(Pending),
 		}
 		// 保存到数据库
-		if err := tx.Create(&exchange).Error; err != nil {
+		if err := tx.Create(exchange).Error; err != nil {
 			return err
 		}
 		return nil
