@@ -100,6 +100,27 @@ paths:
               schema:
                 type: string
                 example: "Pong"
+  /UploadCourt:
+    post:
+      operationId: UploadCourt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadCourtReq"
+      responses:
+        "200":
+          description: 上传场地成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/UploadCourtResp"
 components:
   schemas:
     CommonResponse:
@@ -241,3 +262,29 @@ components:
           minimum: 1
           maximum: 50
           description: "每页记录数"
+    UploadCourtReq:
+      type: object
+      properties:
+        campus:
+          type: string
+          description: "校区"
+          enum: ["JiaDing", "SiPing", "Huxi", "HuBei"]
+        date:
+          type: string
+          format: date
+          description: "日期"
+        time:
+          type: integer
+          description: "时间段（0-12）"
+      required:
+        - campus
+        - date
+        - time
+    UploadCourtResp:
+      type: object
+      properties:
+        court_id:
+          type: string
+          description: "场地ID"
+      required:
+        - court_id

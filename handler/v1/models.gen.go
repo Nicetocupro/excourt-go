@@ -9,10 +9,18 @@ import (
 
 // Defines values for CourtsRespItemCampus.
 const (
-	HuBei   CourtsRespItemCampus = "HuBei"
-	Huxi    CourtsRespItemCampus = "Huxi"
-	JiaDing CourtsRespItemCampus = "JiaDing"
-	SiPing  CourtsRespItemCampus = "SiPing"
+	CourtsRespItemCampusHuBei   CourtsRespItemCampus = "HuBei"
+	CourtsRespItemCampusHuxi    CourtsRespItemCampus = "Huxi"
+	CourtsRespItemCampusJiaDing CourtsRespItemCampus = "JiaDing"
+	CourtsRespItemCampusSiPing  CourtsRespItemCampus = "SiPing"
+)
+
+// Defines values for UploadCourtReqCampus.
+const (
+	UploadCourtReqCampusHuBei   UploadCourtReqCampus = "HuBei"
+	UploadCourtReqCampusHuxi    UploadCourtReqCampus = "Huxi"
+	UploadCourtReqCampusJiaDing UploadCourtReqCampus = "JiaDing"
+	UploadCourtReqCampusSiPing  UploadCourtReqCampus = "SiPing"
 )
 
 // CommonResponse defines model for CommonResponse.
@@ -118,6 +126,27 @@ type UpdateStudentProfileResp struct {
 	Status bool `json:"status"`
 }
 
+// UploadCourtReq defines model for UploadCourtReq.
+type UploadCourtReq struct {
+	// Campus 校区
+	Campus UploadCourtReqCampus `json:"campus"`
+
+	// Date 日期
+	Date openapi_types.Date `json:"date"`
+
+	// Time 时间段（0-12）
+	Time int `json:"time"`
+}
+
+// UploadCourtReqCampus 校区
+type UploadCourtReqCampus string
+
+// UploadCourtResp defines model for UploadCourtResp.
+type UploadCourtResp struct {
+	// CourtId 场地ID
+	CourtId string `json:"court_id"`
+}
+
 // GetStudentCourtsJSONRequestBody defines body for GetStudentCourts for application/json ContentType.
 type GetStudentCourtsJSONRequestBody = GetStudentCourtsReq
 
@@ -129,3 +158,6 @@ type RegisterStudentJSONRequestBody = StudentRegisterReq
 
 // UpdateStudentProfileJSONRequestBody defines body for UpdateStudentProfile for application/json ContentType.
 type UpdateStudentProfileJSONRequestBody = UpdateStudentProfileReq
+
+// UploadCourtJSONRequestBody defines body for UploadCourt for application/json ContentType.
+type UploadCourtJSONRequestBody = UploadCourtReq

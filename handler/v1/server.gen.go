@@ -24,6 +24,9 @@ type ServerInterface interface {
 
 	// (PUT /UpdateStudentProfile)
 	UpdateStudentProfile(ctx echo.Context) error
+
+	// (POST /UploadCourt)
+	UploadCourt(ctx echo.Context) error
 }
 
 // ServerInterfaceWrapper converts echo contexts to parameters.
@@ -76,6 +79,15 @@ func (w *ServerInterfaceWrapper) UpdateStudentProfile(ctx echo.Context) error {
 	return err
 }
 
+// UploadCourt converts echo context to params.
+func (w *ServerInterfaceWrapper) UploadCourt(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UploadCourt(ctx)
+	return err
+}
+
 // This is a simple interface which specifies echo.Route addition functions which
 // are present on both echo.Echo and echo.Group, since we want to allow using
 // either of them for path registration
@@ -109,5 +121,6 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.GET(baseURL+"/Ping", wrapper.Ping)
 	router.POST(baseURL+"/RegisterStudent", wrapper.RegisterStudent)
 	router.PUT(baseURL+"/UpdateStudentProfile", wrapper.UpdateStudentProfile)
+	router.POST(baseURL+"/UploadCourt", wrapper.UploadCourt)
 
 }

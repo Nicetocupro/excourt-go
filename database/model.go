@@ -7,7 +7,6 @@ import (
 )
 
 type Model struct {
-	ID        uint `gorm:"primarykey"`
 	UpdatedAt time.Time
 	DeletedAt gorm.DeletedAt `gorm:"index"`
 }

@@ -213,16 +213,17 @@ func (s *ExCourtServer) GetStudentCourts(ctx echo.Context) error {
 	}
 
 	// 填充场地信息
-	response.Courts = lo.Map(courts, func(court database.Court, _ int) CourtsRespItem {
-		return CourtsRespItem{
-			Id:        court.ID,
-			Campus:    CourtsRespItemCampus(court.Campus),
-			Date:      openapi_types.Date{Time: court.Date},
-			Time:      court.Time,
-			CourtNo:   court.No,
-			QrCodeUrl: court.QRCodeURL,
-		}
-	})
+	response.Courts = lo.Map(courts,
+		func(court database.CourtRecord, _ int) CourtsRespItem {
+			return CourtsRespItem{
+				Id:        court.ID,
+				Campus:    CourtsRespItemCampus(court.Campus),
+				Date:      openapi_types.Date{Time: court.Date},
+				Time:      court.Time,
+				CourtNo:   court.No,
+				QrCodeUrl: court.QRCodeURL,
+			}
+		})
 
 	return w.JSONOK(response)
 }

@@ -1,0 +1,59 @@
+package v1
+
+import (
+	"excourt/database"
+	"excourt/utils"
+	"fmt"
+	"time"
+
+	"github.com/labstack/echo/v4"
+)
+
+func (s *ExCourtServer) UploadCourt(ctx echo.Context) error {
+	w := ApiWrap(ctx)
+
+	// 解析请求数据
+	var req UploadCourtReq
+	if err := ctx.Bind(&req); err != nil {
+		return BadRequest.WrapErr(err)
+	}
+
+	// 校验 Campus 是否为有效值
+	isValidCampus := false
+	validCampuses := []database.CampusType{database.JiaDing, database.SiPing, database.Huxi, database.HuBei}
+	for _, campus := range validCampuses {
+		if database.CampusType(req.Campus) == campus {
+			isValidCampus = true
+			break
+		}
+	}
+	if !isValidCampus {
+		return BadRequest.WrapErr(fmt.Errorf("invalid campus: %s", req.Campus))
+	}
+
+	// 从JWT中获取学生ID
+	studentID := ctx.Get(CtxKeyID).(string)
+
+	// 生成场地号（可以根据需求自定义生成规则）
+	courtNo := fmt.Sprintf("%s-%d", req.Campus, time.Now().UnixNano())
+
+	// 创建场地记录
+	court := &database.CourtRecord{
+		ID:      utils.UUID(),
+		Campus:  string(req.Campus),
+		Date:    req.Date.Time,
+		Time:    req.Time,
+		No:      courtNo,
+		State:   string(database.Owned),
+		OwnerID: studentID,
+	}
+
+	// 保存到数据库
+	if err := database.DB.Create(court).Error; err != nil {
+		return InnerError.WrapErr(err)
+	}
+
+	return w.JSONOK(UploadCourtResp{
+		CourtId: court.ID,
+	})
+}
