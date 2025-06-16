@@ -36,7 +36,7 @@ func JWT(secret []byte) echo.MiddlewareFunc {
 			tokenString = strings.TrimPrefix(tokenString, "Bearer ")
 
 			// 解析和验证 token
-			token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
+			token, err := jwt.Parse(tokenString, func(token *jwt.Token) (any, error) {
 				// 验证签名算法
 				if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 					return nil, v1.ErrInvalidToken
