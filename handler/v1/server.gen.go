@@ -4,33 +4,17 @@
 package v1
 
 import (
-	"fmt"
-	"net/http"
-
 	"github.com/labstack/echo/v4"
-	"github.com/oapi-codegen/runtime"
 )
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
 
-	// (POST /Agreement)
-	GetAgreement(ctx echo.Context) error
+	// (GET /Ping)
+	Ping(ctx echo.Context) error
 
-	// (POST /Login)
-	WXLogin(ctx echo.Context) error
-
-	// (POST /MsgSecCheck)
-	MsgSecCheck(ctx echo.Context) error
-
-	// (POST /PhoneNumber)
-	GetPhoneNumber(ctx echo.Context) error
-
-	// (POST /Qianfan)
-	Qianfan(ctx echo.Context) error
-
-	// (POST /Register)
-	WXRegister(ctx echo.Context, params WXRegisterParams) error
+	// (POST /RegisterStudent)
+	RegisterStudent(ctx echo.Context) error
 }
 
 // ServerInterfaceWrapper converts echo contexts to parameters.
@@ -38,73 +22,21 @@ type ServerInterfaceWrapper struct {
 	Handler ServerInterface
 }
 
-// GetAgreement converts echo context to params.
-func (w *ServerInterfaceWrapper) GetAgreement(ctx echo.Context) error {
+// Ping converts echo context to params.
+func (w *ServerInterfaceWrapper) Ping(ctx echo.Context) error {
 	var err error
 
 	// Invoke the callback with all the unmarshaled arguments
-	err = w.Handler.GetAgreement(ctx)
+	err = w.Handler.Ping(ctx)
 	return err
 }
 
-// WXLogin converts echo context to params.
-func (w *ServerInterfaceWrapper) WXLogin(ctx echo.Context) error {
+// RegisterStudent converts echo context to params.
+func (w *ServerInterfaceWrapper) RegisterStudent(ctx echo.Context) error {
 	var err error
 
 	// Invoke the callback with all the unmarshaled arguments
-	err = w.Handler.WXLogin(ctx)
-	return err
-}
-
-// MsgSecCheck converts echo context to params.
-func (w *ServerInterfaceWrapper) MsgSecCheck(ctx echo.Context) error {
-	var err error
-
-	// Invoke the callback with all the unmarshaled arguments
-	err = w.Handler.MsgSecCheck(ctx)
-	return err
-}
-
-// GetPhoneNumber converts echo context to params.
-func (w *ServerInterfaceWrapper) GetPhoneNumber(ctx echo.Context) error {
-	var err error
-
-	// Invoke the callback with all the unmarshaled arguments
-	err = w.Handler.GetPhoneNumber(ctx)
-	return err
-}
-
-// Qianfan converts echo context to params.
-func (w *ServerInterfaceWrapper) Qianfan(ctx echo.Context) error {
-	var err error
-
-	// Invoke the callback with all the unmarshaled arguments
-	err = w.Handler.Qianfan(ctx)
-	return err
-}
-
-// WXRegister converts echo context to params.
-func (w *ServerInterfaceWrapper) WXRegister(ctx echo.Context) error {
-	var err error
-
-	// Parameter object where we will unmarshal all parameters from the context
-	var params WXRegisterParams
-	// ------------- Required query parameter "code" -------------
-
-	err = runtime.BindQueryParameter("form", true, true, "code", ctx.QueryParams(), &params.Code)
-	if err != nil {
-		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter code: %s", err))
-	}
-
-	// ------------- Required query parameter "phone_number" -------------
-
-	err = runtime.BindQueryParameter("form", true, true, "phone_number", ctx.QueryParams(), &params.PhoneNumber)
-	if err != nil {
-		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter phone_number: %s", err))
-	}
-
-	// Invoke the callback with all the unmarshaled arguments
-	err = w.Handler.WXRegister(ctx, params)
+	err = w.Handler.RegisterStudent(ctx)
 	return err
 }
 
@@ -136,11 +68,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 		Handler: si,
 	}
 
-	router.POST(baseURL+"/Agreement", wrapper.GetAgreement)
-	router.POST(baseURL+"/Login", wrapper.WXLogin)
-	router.POST(baseURL+"/MsgSecCheck", wrapper.MsgSecCheck)
-	router.POST(baseURL+"/PhoneNumber", wrapper.GetPhoneNumber)
-	router.POST(baseURL+"/Qianfan", wrapper.Qianfan)
-	router.POST(baseURL+"/Register", wrapper.WXRegister)
+	router.GET(baseURL+"/Ping", wrapper.Ping)
+	router.POST(baseURL+"/RegisterStudent", wrapper.RegisterStudent)
 
 }

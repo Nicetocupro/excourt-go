@@ -26,9 +26,8 @@ func Logger(next echo.HandlerFunc) echo.HandlerFunc {
 
 		// 记录请求完成
 		logger.WithFields(logrus.Fields{
-			"status":   res.Status,
 			"duration": time.Since(start).String(),
-		}).Infof("%4s %s", req.Method, req.RequestURI)
+		}).Infof("%3d %s %s", res.Status, req.Method, req.RequestURI)
 
 		return err
 	}

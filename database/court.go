@@ -4,7 +4,7 @@ import (
 	"time"
 )
 
-type CourtInfo struct {
+type Court struct {
 	Model
 	ID        string    `gorm:"primaryKey;size:50"`                                             // 场地ID（校区-年-月-日-时间段-场地号拼接而成）
 	Campus    string    `gorm:"type:enum('JiaDing','SiPing','Huxi','HuBei');default:'JiaDing'"` // 场地所属校区
@@ -12,7 +12,6 @@ type CourtInfo struct {
 	Time      int       `gorm:"not null"`                                                       // 场地时间段（0-12）
 	No        string    `gorm:"size:50;not null"`                                               // 场地号
 	State     string    `gorm:"type:enum('not_owned','owned');default:'not_owned';not null"`    // 场地状态
-	OwnerID   uint      // 场地拥有者
-	QRCodeURL string    `gorm:"size:255"`           // 场地码的URL
-	Owner     Student   `gorm:"foreignKey:OwnerID"` // 关联到Student模型
+	OwnerID   string    `gorm:"not null"`
+	QRCodeURL string    `gorm:"size:255"` // 场地码的URL
 }

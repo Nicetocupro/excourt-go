@@ -5,114 +5,38 @@ info:
 servers:
   - url: https://api.excourt.cn:12306/api/v1
 paths:
-  /Login:
+  /RegisterStudent:
     post:
-      operationId: WXLogin
+      operationId: RegisterStudent
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TryLoginReq"
+              $ref: "#/components/schemas/StudentRegisterReq"
       responses:
         "200":
-          description: 微信登录成功
+          description: 学生注册成功
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: "#/components/schemas/CommonResponse"
-                  - properties:
-                      data:
-                        $ref: "#/components/schemas/LoginResp"
-  /Register:
-    post:
-      operationId: WXRegister
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/TryLoginReq"
-      parameters:
-        - name: code
-          in: query
-          description: "注册码"
-          required: true
-          schema:
-            type: string
-        - name: phone_number
-          in: query
-          description: "手机号"
-          required: true
-          schema:
-            type: string
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/StudentRegisterResp"
+  /Ping:
+    get:
+      operationId: Ping
       responses:
         "200":
-          description: 微信注册成功
+          description: 心跳
           content:
-            application/json:
+            text/plain:
               schema:
-                allOf:
-                  - $ref: "#/components/schemas/CommonResponse"
-                  - properties:
-                      data:
-                        $ref: "#/components/schemas/RegisterResp"
-  /Qianfan:
-    post:
-      operationId: Qianfan
-  /PhoneNumber:
-    post:
-      operationId: GetPhoneNumber
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/PhoneNumberReq"
-      responses:
-        "200":
-          description: 获取手机号成功
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - $ref: "#/components/schemas/CommonResponse"
-                  - properties:
-                      data:
-                        $ref: "#/components/schemas/PhoneNumberResp"
-  /MsgSecCheck:
-    post:
-      operationId: MsgSecCheck
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/MsgSecCheckReq"
-      responses:
-        "200":
-          description: 检测敏感词成功
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - $ref: "#/components/schemas/CommonResponse"
-                  - properties:
-                      data:
-                        $ref: "#/components/schemas/MsgSecCheckResp"
-  /Agreement:
-    post:
-      operationId: GetAgreement
-      responses:
-        "200":
-          description: 获取协议成功
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - $ref: "#/components/schemas/CommonResponse"
-                  - $ref: "#/components/schemas/AgreementResp"
+                type: string
+                example: "Pong"
 components:
   schemas:
     CommonResponse:
@@ -125,79 +49,33 @@ components:
       required:
         - ecode
         - msg
-        - data
-    AgreementResp:
+    StudentRegisterResp:
       type: object
       properties:
-        agreement:
-          type: string
+        status:
+          type: boolean
       required:
-        - agreement
-    TryLoginReq:
+        - status
+    StudentRegisterReq:
       type: object
       properties:
-        code:
+        id:
           type: string
+          description: "学生学号"
+        name:
+          type: string
+          description: "学生姓名"
+        nickname:
+          type: string
+          description: "学生昵称"
+        phone:
+          type: string
+          description: "学生电话"
+        password:
+          type: string
+          description: "学生密码"
       required:
-        - code
-    LoginResp:
-      type: object
-      properties:
-        access_token:
-          type: string
-      required:
-        - access_token
-    RegisterResp:
-      type: object
-      properties:
-        access_token:
-          type: string
-      required:
-        - access_token
-    Pong:
-      type: object
-      required:
-        - ping
-      properties:
-        ping:
-          type: string
-          example: pong
-    PhoneNumberResp:
-      type: object
-      required:
-        - phone_number
-        - country_code
-      properties:
-        phone_number:
-          type: string
-        country_code:
-          type: string
-    PhoneNumberReq:
-      type: object
-      required:
-        - code
-      properties:
-        code:
-          type: string
-    MsgSecCheckReq:
-      description: 最大内容2500字(UTF8)
-      type: object
-      required:
-        - content
-      properties:
-        content:
-          type: string
-    MsgSecCheckResp:
-      type: object
-      required:
-        - suggest
-        - risky_keywords_count
-      properties:
-        suggest:
-          type: string
-          enum:
-            - risky
-            - pass
-            - review
-        risky_keywords_count:
-          type: integer
+        - id
+        - name
+        - nickname
+        - password

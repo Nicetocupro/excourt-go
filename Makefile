@@ -9,3 +9,10 @@ schema:
 
 docker-service:
 	@docker-compose -f docker-compose.dev.yaml up -d
+
+go-dev-log:
+	@docker logs -f go-dev
+
+# 仅本地测试密码
+mysql-cli:
+	@docker exec -it mysql-dev mysql -u admin -p2252707

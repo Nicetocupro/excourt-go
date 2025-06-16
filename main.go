@@ -3,6 +3,7 @@ package main
 import (
 	"excourt/config/logger"
 	"excourt/handler/middleware"
+	v1 "excourt/handler/v1"
 	"fmt"
 	"net/http"
 	"os"
@@ -15,12 +16,12 @@ import (
 
 func main() {
 	logger.InitLogger()
-	// example server
+
+	handler := v1.NewExCourtServer()
 	server := echo.New()
 	server.Use(middleware.Logger)
-	server.GET("/ping", func(ctx echo.Context) error {
-		return ctx.JSON(http.StatusOK, "pong")
-	})
+	server.HTTPErrorHandler = v1.HTTPErrorHandler
+	v1.RegisterHandlersWithBaseURL(server, handler, "/api/v1")
 
 	port := os.Getenv("APP_PORT")
 	addr := fmt.Sprintf("0.0.0.0:%s", port)

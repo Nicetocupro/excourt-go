@@ -7,6 +7,7 @@ import (
 	log "github.com/sirupsen/logrus"
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
+	"gorm.io/gorm/schema"
 )
 
 var (
@@ -32,13 +33,16 @@ func init() {
 			PrepareStmt:            true,
 			SkipDefaultTransaction: true,
 			TranslateError:         true,
+			NamingStrategy: schema.NamingStrategy{
+				SingularTable: true,
+			},
 		},
 	)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	err = DB.AutoMigrate(&Student{}, &CourtInfo{})
+	err = DB.AutoMigrate(&Student{}, &Court{})
 	if err != nil {
 		log.Fatal(err)
 	}

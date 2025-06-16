@@ -28,7 +28,7 @@ services:
       DB_NAME: excourt
       GO_ENV: "dev"
     healthcheck:
-      test: ["CMD", "curl", "--fail", "localhost:12306/ping"]
+      test: ["CMD", "curl", "--fail", "localhost:12306/api/v1/Ping"]
       interval: 5s
       timeout: 5s
       retries: 5
