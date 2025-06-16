@@ -123,3 +123,30 @@ func CreateExCourt(req CourtExchangeRequest) error {
 
 	return DB.Transaction(fn)
 }
+
+// GrabForSendCourt 获取赠送场地，并将场地所有权转移给新的学生
+func GrabForSendCourt(courtID, newOwner string) error {
+	fn := func(tx *gorm.DB) error {
+		// 验证场地存在性和是否为赠送场地
+		var court CourtRecord
+		if err := tx.Where("id = ? AND for_send = ?", courtID, true).
+			First(&court).Error; err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return NewBizError("court not found or not for send")
+			}
+			return err
+		}
+
+		// 更新场地所有权, 注意map的操作
+		if err := tx.Model(&court).Updates(map[string]any{
+			"owner_id": newOwner,
+			"for_send": false,
+		}).Error; err != nil {
+			return err
+		}
+
+		return nil
+	}
+
+	return DB.Transaction(fn)
+}

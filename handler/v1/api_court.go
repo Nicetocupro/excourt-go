@@ -95,3 +95,34 @@ func (s *ExCourtServer) ExchangeCourt(ctx echo.Context) error {
 		Status: true,
 	})
 }
+
+func (s *ExCourtServer) GetSendCourt(ctx echo.Context) error {
+	w := ApiWrap(ctx)
+
+	// 解析请求数据
+	var req GetSendCourtReq
+	if err := ctx.Bind(&req); err != nil {
+		return BadRequest.WrapErr(err)
+	}
+
+	// 参数校验
+	if req.CourtId == "" {
+		return BadRequest.WrapErr(errors.New("missing required fields"))
+	}
+
+	// 从JWT中获取学生ID
+	studentID := ctx.Get(CtxKeyID).(string)
+
+	// 获取赠送场地
+	err := database.GrabForSendCourt(req.CourtId, studentID)
+	if err != nil {
+		if err, ok := err.(database.BizError); ok {
+			return BadRequest.WrapErr(err)
+		}
+		return InnerError.WrapErr(err)
+	}
+
+	return w.JSONOK(GetSendCourtResp{
+		Status: true,
+	})
+}

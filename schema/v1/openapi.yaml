@@ -142,6 +142,27 @@ paths:
                     properties:
                       Data:
                         $ref: "#/components/schemas/ExchangeCourtResp"
+  /GetSendCourt:
+    post:
+      operationId: GetSendCourt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GetSendCourtReq"
+      responses:
+        "200":
+          description: 获取赠送场地成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/GetSendCourtResp"
 components:
   schemas:
     CommonResponse:
@@ -332,5 +353,22 @@ components:
         status:
           type: boolean
           description: "请求状态"
+      required:
+        - status
+    GetSendCourtReq:
+      type: object
+      properties:
+        court_id:
+          type: string
+          description: "要获取的赠送场地ID"
+      required:
+        - court_id
+    
+    GetSendCourtResp:
+      type: object
+      properties:
+        status:
+          type: boolean
+          description: "获取状态"
       required:
         - status
