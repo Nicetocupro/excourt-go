@@ -4,7 +4,16 @@
 package v1
 
 import (
+	"time"
+
 	openapi_types "github.com/oapi-codegen/runtime/types"
+)
+
+// Defines values for CourtExchangeRequestItemStatus.
+const (
+	Accepted CourtExchangeRequestItemStatus = "Accepted"
+	Pending  CourtExchangeRequestItemStatus = "Pending"
+	Rejected CourtExchangeRequestItemStatus = "Rejected"
 )
 
 // Defines values for CourtsRecordItemCampus.
@@ -28,6 +37,30 @@ type CommonResponse struct {
 	Ecode int    `json:"ecode"`
 	Msg   string `json:"msg"`
 }
+
+// CourtExchangeRequestItem defines model for CourtExchangeRequestItem.
+type CourtExchangeRequestItem struct {
+	// ExCourtId 想要交换的场地ID
+	ExCourtId string `json:"ex_court_id"`
+
+	// FromCourtId 用于交换的场地ID
+	FromCourtId string `json:"from_court_id"`
+
+	// FromStuId 发起请求的学生ID
+	FromStuId string `json:"from_stu_id"`
+
+	// Id 请求ID
+	Id string `json:"id"`
+
+	// Status 请求状态
+	Status CourtExchangeRequestItemStatus `json:"status"`
+
+	// UpdatedAt 更新时间
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// CourtExchangeRequestItemStatus 请求状态
+type CourtExchangeRequestItemStatus string
 
 // CourtsRecordItem defines model for CourtsRecordItem.
 type CourtsRecordItem struct {
@@ -78,6 +111,26 @@ type GetSendCourtReq struct {
 type GetSendCourtResp struct {
 	// Status 获取状态
 	Status bool `json:"status"`
+}
+
+// ListCourtRequestReq defines model for ListCourtRequestReq.
+type ListCourtRequestReq struct {
+	// FromSelf 是否只查看自己发起的请求
+	FromSelf bool `json:"from_self"`
+
+	// PageNumber 页码
+	PageNumber int `json:"page_number"`
+
+	// PageSize 每页记录数
+	PageSize int `json:"page_size"`
+}
+
+// ListCourtRequestResp defines model for ListCourtRequestResp.
+type ListCourtRequestResp struct {
+	Requests []CourtExchangeRequestItem `json:"requests"`
+
+	// Total 总记录数
+	Total int `json:"total"`
 }
 
 // ListCourtsReq defines model for ListCourtsReq.
@@ -185,6 +238,9 @@ type ExchangeCourtJSONRequestBody = ExchangeCourtReq
 
 // GetSendCourtJSONRequestBody defines body for GetSendCourt for application/json ContentType.
 type GetSendCourtJSONRequestBody = GetSendCourtReq
+
+// ListCourtRequestJSONRequestBody defines body for ListCourtRequest for application/json ContentType.
+type ListCourtRequestJSONRequestBody = ListCourtRequestReq
 
 // ListCourtsJSONRequestBody defines body for ListCourts for application/json ContentType.
 type ListCourtsJSONRequestBody = ListCourtsReq

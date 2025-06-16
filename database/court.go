@@ -102,12 +102,25 @@ func ListOwnedCourts(req ListCourtRecordsReq) ([]CourtRecord, int64, error) {
 	return courts, total, nil
 }
 
-func ListInitiatedCourtReq(stuID string, pagination Pagination) ([]CourtExchangeRequest, int64, error) {
+type ListCourtRequestReq struct {
+	Pagination Pagination
+	StuID      string
+	FromSelf   bool // 是否是自己发起的
+}
+
+func ListCourtRequest(dbReq ListCourtRequestReq) ([]CourtExchangeRequest, int64, error) {
 	var total int64
 	var reqs []CourtExchangeRequest
 	fn := func(tx *gorm.DB) error {
-		query := tx.Where("from_stu_id = ?", stuID).
-			Session(&gorm.Session{})
+		query := tx
+		if dbReq.FromSelf { // 来自自己的请求
+			query = tx.Where("from_stu_id = ?", dbReq.StuID)
+		} else { // 到达自己的请求
+			query = tx.Model(&CourtExchangeRequest{}).
+				Joins("JOIN court_record ON court_record.id = court_exchange_request.ex_court_id").
+				Where("court_record.owner_id = ?", dbReq.StuID)
+		}
+		query = query.Session(&gorm.Session{})
 		// 查询学生发起的换场请求总数
 		if err := query.Model(&CourtExchangeRequest{}).
 			Count(&total).Error; err != nil {
@@ -116,65 +129,8 @@ func ListInitiatedCourtReq(stuID string, pagination Pagination) ([]CourtExchange
 		// 查询学生发起的换场请求列表
 		if err := query.
 			Order("updated_time DESC").
-			Offset(pagination.Offset()).
-			Limit(pagination.Limit()).
-			Find(&reqs).Error; err != nil {
-			return err
-		}
-
-		// 提取所有场地ID
-		courtIDs := make([]string, 0, len(reqs)*2)
-		for _, req := range reqs {
-			courtIDs = append(courtIDs, req.FromCourtID, req.ExCourtID)
-		}
-
-		// 一次性查询所有相关场地
-		var courts []CourtRecord
-		if err := tx.Model(&CourtRecord{}).Where("id IN ?", courtIDs).Find(&courts).Error; err != nil {
-			return err
-		}
-
-		// 构建场地ID到场地信息的映射
-		courtMap := make(map[string]*CourtRecord)
-		for _, court := range courts {
-			courtMap[court.ID] = &court
-		}
-
-		// 填充场地信息
-		for i, r := range reqs {
-			if court, ok := courtMap[r.FromCourtID]; ok {
-				reqs[i].FromCourt = *court
-			}
-			if court, ok := courtMap[r.ExCourtID]; ok {
-				reqs[i].ExCourt = *court
-			}
-		}
-
-		return nil
-	}
-	e := DB.Transaction(fn)
-	return reqs, total, e
-}
-
-func ListReceivedCourtReq(stuID string, pagination Pagination) ([]CourtExchangeRequest, int64, error) {
-	var total int64
-	var reqs []CourtExchangeRequest
-	// 找到target court的owner是当前stuID的所有request
-	fn := func(tx *gorm.DB) error {
-		query := tx.Model(&CourtExchangeRequest{}).
-			Joins("JOIN court_record ON court_record.id = court_exchange_request.ex_court_id").
-			Where("court_record.owner_id = ?", stuID).
-			Session(&gorm.Session{})
-
-		// 查询符合条件的换场请求总数
-		if err := query.Count(&total).Error; err != nil {
-			return err
-		}
-		// 查询符合条件的换场请求列表
-		if err := query.
-			Order("updated_at DESC").
-			Offset(pagination.Offset()).
-			Limit(pagination.Limit()).
+			Offset(dbReq.Pagination.Offset()).
+			Limit(dbReq.Pagination.Limit()).
 			Find(&reqs).Error; err != nil {
 			return err
 		}

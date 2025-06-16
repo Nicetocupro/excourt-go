@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/labstack/echo/v4"
+	"github.com/samber/lo"
 )
 
 func (s *ExCourtServer) UploadCourt(ctx echo.Context) error {
@@ -124,5 +125,47 @@ func (s *ExCourtServer) GetSendCourt(ctx echo.Context) error {
 
 	return w.JSONOK(GetSendCourtResp{
 		Status: true,
+	})
+}
+
+func (s *ExCourtServer) ListCourtRequest(ctx echo.Context) error {
+	w := ApiWrap(ctx)
+
+	// 解析请求数据
+	var req ListCourtRequestReq
+	if err := ctx.Bind(&req); err != nil {
+		return BadRequest.WrapErr(err)
+	}
+
+	// 从JWT中获取学生ID
+	studentID := ctx.Get(CtxKeyID).(string)
+
+	// 查询换场请求列表
+	requests, total, err := database.ListCourtRequest(database.ListCourtRequestReq{
+		Pagination: database.Pagination{
+			Number: req.PageNumber,
+			Size:   req.PageSize,
+		},
+		StuID:    studentID,
+		FromSelf: req.FromSelf,
+	})
+	if err != nil {
+		if err, ok := err.(database.BizError); ok {
+			return BadRequest.WrapErr(err)
+		}
+		return InnerError.WrapErr(err)
+	}
+
+	return w.JSONOK(ListCourtRequestResp{
+		Total: int(total),
+		Requests: lo.Map(requests, func(item database.CourtExchangeRequest, _ int) CourtExchangeRequestItem {
+			return CourtExchangeRequestItem{
+				Id:          item.ID,
+				FromStuId:   item.FromStuID,
+				ExCourtId:   item.ExCourtID,
+				FromCourtId: item.FromCourtID,
+				UpdatedAt:   item.UpdatedAt,
+			}
+		}),
 	})
 }

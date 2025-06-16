@@ -181,7 +181,7 @@ func (s *ExCourtServer) ListCourts(ctx echo.Context) error {
 	}
 
 	// 校验分页参数
-	if req.PageNumber < 1 || req.PageNumber > 100 {
+	if req.PageNumber < 1 {
 		return BadRequest.WrapErr(errors.New("invalid page_number"))
 	}
 	if req.PageSize < 1 || req.PageSize > 50 {

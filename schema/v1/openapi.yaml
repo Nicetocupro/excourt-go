@@ -142,6 +142,27 @@ paths:
                     properties:
                       Data:
                         $ref: "#/components/schemas/ExchangeCourtResp"
+  /ListCourtRequest:
+    post:
+      operationId: ListCourtRequest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListCourtRequestReq"
+      responses:
+        "200":
+          description: 获取换场请求列表成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/ListCourtRequestResp"
   /GetSendCourt:
     post:
       operationId: GetSendCourt
@@ -341,6 +362,69 @@ components:
           description: "获取状态"
       required:
         - status
+    CourtExchangeRequestItem:
+      type: object
+      properties:
+        id:
+          type: string
+          description: "请求ID"
+        from_stu_id:
+          type: string
+          description: "发起请求的学生ID"
+        ex_court_id:
+          type: string
+          description: "想要交换的场地ID"
+        from_court_id:
+          type: string
+          description: "用于交换的场地ID"
+        status:
+          type: string
+          description: "请求状态"
+          enum: ["Pending", "Accepted", "Rejected"]
+        updated_at:
+          type: string
+          format: date-time
+          description: "更新时间"
+      required:
+        - id
+        - from_stu_id
+        - ex_court_id
+        - from_court_id
+        - status
+        - created_at
+        - updated_at
+    ListCourtRequestReq:
+      type: object
+      required:
+        - page_number
+        - page_size
+        - from_self
+      properties:
+        page_number:
+          type: integer
+          minimum: 1
+          description: "页码"
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 50
+          description: "每页记录数"
+        from_self:
+          type: boolean
+          description: "是否只查看自己发起的请求"
+    ListCourtRequestResp:
+      type: object
+      properties:
+        total:
+          type: integer
+          description: "总记录数"
+        requests:
+          type: array
+          items:
+            $ref: "#/components/schemas/CourtExchangeRequestItem"
+      required:
+        - total
+        - requests
     ListCourtsReq:
       type: object
       required:
