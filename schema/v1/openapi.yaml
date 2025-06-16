@@ -184,15 +184,15 @@ paths:
                     properties:
                       Data:
                         $ref: "#/components/schemas/ListCourtOfferRequestResp"
-  /GetSendCourt:
+  /GrabForSendCourt:
     post:
-      operationId: GetSendCourt
+      operationId: GrabForSendCourt
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/GetSendCourtReq"
+              $ref: "#/components/schemas/GrabForSendCourtReq"
       responses:
         "200":
           description: 获取赠送场地成功
@@ -204,7 +204,7 @@ paths:
                   - type: object
                     properties:
                       Data:
-                        $ref: "#/components/schemas/GetSendCourtResp"
+                        $ref: "#/components/schemas/GrabForSendCourtResp"
   /RespondExCourtRequest:
     post:
       operationId: RespondExCourtRequest
@@ -410,7 +410,7 @@ components:
           description: "请求状态"
       required:
         - status
-    GetSendCourtReq:
+    GrabForSendCourtReq:
       type: object
       properties:
         court_id:
@@ -418,7 +418,7 @@ components:
           description: "要获取的赠送场地ID"
       required:
         - court_id
-    GetSendCourtResp:
+    GrabForSendCourtResp:
       type: object
       properties:
         status:

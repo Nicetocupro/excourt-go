@@ -13,8 +13,8 @@ type ServerInterface interface {
 	// (POST /ExchangeCourt)
 	ExchangeCourt(ctx echo.Context) error
 
-	// (POST /GetSendCourt)
-	GetSendCourt(ctx echo.Context) error
+	// (POST /GrabForSendCourt)
+	GrabForSendCourt(ctx echo.Context) error
 
 	// (POST /ListCourtOfferRequest)
 	ListCourtOfferRequest(ctx echo.Context) error
@@ -61,12 +61,12 @@ func (w *ServerInterfaceWrapper) ExchangeCourt(ctx echo.Context) error {
 	return err
 }
 
-// GetSendCourt converts echo context to params.
-func (w *ServerInterfaceWrapper) GetSendCourt(ctx echo.Context) error {
+// GrabForSendCourt converts echo context to params.
+func (w *ServerInterfaceWrapper) GrabForSendCourt(ctx echo.Context) error {
 	var err error
 
 	// Invoke the callback with all the unmarshaled arguments
-	err = w.Handler.GetSendCourt(ctx)
+	err = w.Handler.GrabForSendCourt(ctx)
 	return err
 }
 
@@ -189,7 +189,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	}
 
 	router.POST(baseURL+"/ExchangeCourt", wrapper.ExchangeCourt)
-	router.POST(baseURL+"/GetSendCourt", wrapper.GetSendCourt)
+	router.POST(baseURL+"/GrabForSendCourt", wrapper.GrabForSendCourt)
 	router.POST(baseURL+"/ListCourtOfferRequest", wrapper.ListCourtOfferRequest)
 	router.POST(baseURL+"/ListCourtRequest", wrapper.ListCourtRequest)
 	router.POST(baseURL+"/ListCourts", wrapper.ListCourts)

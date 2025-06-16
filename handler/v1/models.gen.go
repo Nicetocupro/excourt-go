@@ -143,14 +143,14 @@ type ExchangeCourtResp struct {
 	Status bool `json:"status"`
 }
 
-// GetSendCourtReq defines model for GetSendCourtReq.
-type GetSendCourtReq struct {
+// GrabForSendCourtReq defines model for GrabForSendCourtReq.
+type GrabForSendCourtReq struct {
 	// CourtId 要获取的赠送场地ID
 	CourtId string `json:"court_id"`
 }
 
-// GetSendCourtResp defines model for GetSendCourtResp.
-type GetSendCourtResp struct {
+// GrabForSendCourtResp defines model for GrabForSendCourtResp.
+type GrabForSendCourtResp struct {
 	// Status 获取状态
 	Status bool `json:"status"`
 }
@@ -340,8 +340,8 @@ type UploadCourtResp struct {
 // ExchangeCourtJSONRequestBody defines body for ExchangeCourt for application/json ContentType.
 type ExchangeCourtJSONRequestBody = ExchangeCourtReq
 
-// GetSendCourtJSONRequestBody defines body for GetSendCourt for application/json ContentType.
-type GetSendCourtJSONRequestBody = GetSendCourtReq
+// GrabForSendCourtJSONRequestBody defines body for GrabForSendCourt for application/json ContentType.
+type GrabForSendCourtJSONRequestBody = GrabForSendCourtReq
 
 // ListCourtOfferRequestJSONRequestBody defines body for ListCourtOfferRequest for application/json ContentType.
 type ListCourtOfferRequestJSONRequestBody = ListCourtOfferRequestReq

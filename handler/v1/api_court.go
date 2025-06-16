@@ -90,11 +90,11 @@ func (s *ExCourtServer) ExchangeCourt(ctx echo.Context) error {
 	})
 }
 
-func (s *ExCourtServer) GetSendCourt(ctx echo.Context) error {
+func (s *ExCourtServer) GrabForSendCourt(ctx echo.Context) error {
 	w := ApiWrap(ctx)
 
 	// 解析请求数据
-	var req GetSendCourtReq
+	var req GrabForSendCourtReq
 	if err := ctx.Bind(&req); err != nil {
 		return BadRequest.WrapErr(err)
 	}
@@ -116,7 +116,7 @@ func (s *ExCourtServer) GetSendCourt(ctx echo.Context) error {
 		return InnerError.WrapErr(err)
 	}
 
-	return w.JSONOK(GetSendCourtResp{
+	return w.JSONOK(GrabForSendCourtResp{
 		Status: true,
 	})
 }
