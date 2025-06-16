@@ -434,6 +434,12 @@ components:
         from_self:
           type: boolean
           description: "是否只查看自己发起的请求"
+        status:
+          description: 用于查询不同状态，比如历史查询就查询Accepted和Rejected, 查询新请求就查询Pending
+          type: array
+          items:
+            type: string
+            enum: ["Pending", "Accepted", "Rejected"]
     ListCourtRequestResp:
       type: object
       properties:

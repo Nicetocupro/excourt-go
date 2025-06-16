@@ -11,9 +11,9 @@ import (
 
 // Defines values for CourtExchangeRequestItemStatus.
 const (
-	Accepted CourtExchangeRequestItemStatus = "Accepted"
-	Pending  CourtExchangeRequestItemStatus = "Pending"
-	Rejected CourtExchangeRequestItemStatus = "Rejected"
+	CourtExchangeRequestItemStatusAccepted CourtExchangeRequestItemStatus = "Accepted"
+	CourtExchangeRequestItemStatusPending  CourtExchangeRequestItemStatus = "Pending"
+	CourtExchangeRequestItemStatusRejected CourtExchangeRequestItemStatus = "Rejected"
 )
 
 // Defines values for CourtRecordsItemCampus.
@@ -22,6 +22,13 @@ const (
 	CourtRecordsItemCampusHuxi    CourtRecordsItemCampus = "Huxi"
 	CourtRecordsItemCampusJiaDing CourtRecordsItemCampus = "JiaDing"
 	CourtRecordsItemCampusSiPing  CourtRecordsItemCampus = "SiPing"
+)
+
+// Defines values for ListCourtRequestReqStatus.
+const (
+	ListCourtRequestReqStatusAccepted ListCourtRequestReqStatus = "Accepted"
+	ListCourtRequestReqStatusPending  ListCourtRequestReqStatus = "Pending"
+	ListCourtRequestReqStatusRejected ListCourtRequestReqStatus = "Rejected"
 )
 
 // Defines values for UploadCourtReqCampus.
@@ -123,7 +130,13 @@ type ListCourtRequestReq struct {
 
 	// PageSize 每页记录数
 	PageSize int `json:"page_size"`
+
+	// Status 用于查询不同状态，比如历史查询就查询Accepted和Rejected, 查询新请求就查询Pending
+	Status *[]ListCourtRequestReqStatus `json:"status,omitempty"`
 }
+
+// ListCourtRequestReqStatus defines model for ListCourtRequestReq.Status.
+type ListCourtRequestReqStatus string
 
 // ListCourtRequestResp defines model for ListCourtRequestResp.
 type ListCourtRequestResp struct {

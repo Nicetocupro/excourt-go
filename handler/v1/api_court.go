@@ -136,15 +136,23 @@ func (s *ExCourtServer) ListCourtRequest(ctx echo.Context) error {
 	// 从JWT中获取学生ID
 	studentID := ctx.Get(CtxKeyID).(string)
 
-	// 查询换场请求列表
-	requests, total, err := database.ListExCourtRequest(database.ListExCourtRequestReq{
+	dbReq := database.ListExCourtRequestReq{
 		Pagination: database.Pagination{
 			Number: req.PageNumber,
 			Size:   req.PageSize,
 		},
 		StuID:    studentID,
 		FromSelf: req.FromSelf,
-	})
+	}
+	if req.Status != nil {
+		s := lo.Map(*req.Status, func(item ListCourtRequestReqStatus, _ int) database.CourtReqStatus {
+			return database.CourtReqStatus(item)
+		})
+		dbReq.Status = &s
+	}
+
+	// 查询换场请求列表
+	requests, total, err := database.ListExCourtRequest(dbReq)
 	if err != nil {
 		if err, ok := err.(database.BizError); ok {
 			return BadRequest.WrapErr(err)

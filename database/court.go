@@ -5,6 +5,7 @@ import (
 	"excourt/utils"
 	"time"
 
+	"github.com/samber/lo"
 	"gorm.io/gorm"
 )
 
@@ -105,7 +106,8 @@ func ListCourtRecords(req ListCourtRecordsReq) ([]CourtRecord, int64, error) {
 type ListExCourtRequestReq struct {
 	Pagination Pagination
 	StuID      string
-	FromSelf   bool // 是否是自己发起的
+	FromSelf   bool              // 是否是自己发起的
+	Status     *[]CourtReqStatus // IN状态
 }
 
 func ListExCourtRequest(dbReq ListExCourtRequestReq) ([]CourtExchangeRequest, int64, error) {
@@ -113,10 +115,16 @@ func ListExCourtRequest(dbReq ListExCourtRequestReq) ([]CourtExchangeRequest, in
 	var reqs []CourtExchangeRequest
 	fn := func(tx *gorm.DB) error {
 		query := tx
+		if dbReq.Status != nil {
+			query = query.Where("status IN ?", lo.Map(*dbReq.Status,
+				func(item CourtReqStatus, _ int) string {
+					return string(item)
+				}))
+		}
 		if dbReq.FromSelf { // 来自自己的请求
-			query = tx.Where("from_stu_id = ?", dbReq.StuID)
+			query = query.Where("from_stu_id = ?", dbReq.StuID)
 		} else { // 到达自己的请求
-			query = tx.Model(&CourtExchangeRequest{}).
+			query = query.Model(&CourtExchangeRequest{}).
 				Joins("JOIN court_record ON court_record.id = court_exchange_request.ex_court_id").
 				Where("court_record.owner_id = ?", dbReq.StuID)
 		}
