@@ -69,7 +69,7 @@ type ListCourtRecordsReq struct {
 	StuID      *string
 }
 
-func ListOwnedCourts(req ListCourtRecordsReq) ([]CourtRecord, int64, error) {
+func ListCourtRecords(req ListCourtRecordsReq) ([]CourtRecord, int64, error) {
 	var total int64
 	var courts []CourtRecord
 

@@ -204,7 +204,7 @@ func (s *ExCourtServer) ListCourts(ctx echo.Context) error {
 		dbReq.StuID = &studentID
 	}
 	// 查询学生拥有的场地列表
-	courts, total, err := database.ListOwnedCourts(dbReq)
+	courts, total, err := database.ListCourtRecords(dbReq)
 	if err != nil {
 		return InnerError.WrapErr(err)
 	}
@@ -216,10 +216,10 @@ func (s *ExCourtServer) ListCourts(ctx echo.Context) error {
 
 	// 填充场地信息
 	response.Courts = lo.Map(courts,
-		func(court database.CourtRecord, _ int) CourtsRecordItem {
-			return CourtsRecordItem{
+		func(court database.CourtRecord, _ int) CourtRecordsItem {
+			return CourtRecordsItem{
 				Id:        court.ID,
-				Campus:    CourtsRecordItemCampus(court.Campus),
+				Campus:    CourtRecordsItemCampus(court.Campus),
 				Date:      openapi_types.Date{Time: court.Date},
 				Time:      court.Time,
 				CourtNo:   court.No,

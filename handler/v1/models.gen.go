@@ -16,12 +16,12 @@ const (
 	Rejected CourtExchangeRequestItemStatus = "Rejected"
 )
 
-// Defines values for CourtsRecordItemCampus.
+// Defines values for CourtRecordsItemCampus.
 const (
-	CourtsRecordItemCampusHuBei   CourtsRecordItemCampus = "HuBei"
-	CourtsRecordItemCampusHuxi    CourtsRecordItemCampus = "Huxi"
-	CourtsRecordItemCampusJiaDing CourtsRecordItemCampus = "JiaDing"
-	CourtsRecordItemCampusSiPing  CourtsRecordItemCampus = "SiPing"
+	CourtRecordsItemCampusHuBei   CourtRecordsItemCampus = "HuBei"
+	CourtRecordsItemCampusHuxi    CourtRecordsItemCampus = "Huxi"
+	CourtRecordsItemCampusJiaDing CourtRecordsItemCampus = "JiaDing"
+	CourtRecordsItemCampusSiPing  CourtRecordsItemCampus = "SiPing"
 )
 
 // Defines values for UploadCourtReqCampus.
@@ -62,10 +62,10 @@ type CourtExchangeRequestItem struct {
 // CourtExchangeRequestItemStatus 请求状态
 type CourtExchangeRequestItemStatus string
 
-// CourtsRecordItem defines model for CourtsRecordItem.
-type CourtsRecordItem struct {
+// CourtRecordsItem defines model for CourtRecordsItem.
+type CourtRecordsItem struct {
 	// Campus 校区
-	Campus CourtsRecordItemCampus `json:"campus"`
+	Campus CourtRecordsItemCampus `json:"campus"`
 
 	// CourtNo 场地号
 	CourtNo string `json:"court_no"`
@@ -83,8 +83,8 @@ type CourtsRecordItem struct {
 	Time int `json:"time"`
 }
 
-// CourtsRecordItemCampus 校区
-type CourtsRecordItemCampus string
+// CourtRecordsItemCampus 校区
+type CourtRecordsItemCampus string
 
 // ExchangeCourtReq defines model for ExchangeCourtReq.
 type ExchangeCourtReq struct {
@@ -147,7 +147,7 @@ type ListCourtsReq struct {
 
 // ListCourtsResp defines model for ListCourtsResp.
 type ListCourtsResp struct {
-	Courts []CourtsRecordItem `json:"courts"`
+	Courts []CourtRecordsItem `json:"courts"`
 
 	// Total 总记录数
 	Total int `json:"total"`

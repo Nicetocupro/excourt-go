@@ -266,7 +266,7 @@ components:
           description: "更新状态"
       required:
         - status
-    CourtsRecordItem:
+    CourtRecordsItem:
       type: object
       properties:
         id:
@@ -454,7 +454,7 @@ components:
         courts:
           type: array
           items:
-            $ref: "#/components/schemas/CourtsRecordItem"
+            $ref: "#/components/schemas/CourtRecordsItem"
       required:
         - total
         - courts
