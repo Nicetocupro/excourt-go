@@ -209,8 +209,7 @@ func (s *ExCourtServer) GetStudentCourts(ctx echo.Context) error {
 
 	// 构造响应
 	response := GetStudentCourtsResp{
-		Total:  int(total),
-		Courts: make([]CourtsRespItem, len(courts)),
+		Total: int(total),
 	}
 
 	// 填充场地信息

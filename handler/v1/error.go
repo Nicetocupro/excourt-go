@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/labstack/echo/v4"
+	log "github.com/sirupsen/logrus"
 )
 
 type ApiError struct {
@@ -32,6 +33,11 @@ var (
 )
 
 func HTTPErrorHandler(err error, ctx echo.Context) {
+	if err == nil {
+		return
+	}
+	log.Error(err)
+
 	switch err := err.(type) {
 	case ApiError:
 		ctx.JSON(http.StatusOK, CommonResponse{
