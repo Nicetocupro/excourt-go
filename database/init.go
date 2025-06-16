@@ -42,7 +42,11 @@ func init() {
 		log.Fatal(err)
 	}
 
-	err = DB.AutoMigrate(&Student{}, &CourtRecord{})
+	err = DB.AutoMigrate(
+		&Student{},
+		&CourtRecord{},
+		&CourtExchangeRequest{},
+	)
 	if err != nil {
 		log.Fatal(err)
 	}

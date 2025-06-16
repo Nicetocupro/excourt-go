@@ -202,7 +202,7 @@ func (s *ExCourtServer) GetStudentCourts(ctx echo.Context) error {
 	}
 
 	// 查询学生拥有的场地列表
-	courts, total, err := database.FetchOwnedCourts(studentID, pagination)
+	courts, total, err := database.ListOwnedCourts(studentID, pagination)
 	if err != nil {
 		return InnerError.WrapErr(err)
 	}

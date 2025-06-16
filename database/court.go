@@ -33,7 +33,7 @@ type CourtRecord struct {
 	Date      time.Time `gorm:"type:date;not null"`                                    // 场地日期
 	Time      int       `gorm:"not null"`
 	No        string    `gorm:"size:50;not null"` // 场地号
-	OwnerID   string    `gorm:"size:10;not null"`
+	OwnerID   string    `gorm:"size:10;not null;index"`
 	ForSend   bool      `gorm:"not null;default:false"`
 	QRCodeURL string    `gorm:"size:255"` // 场地码的URL
 }
@@ -49,19 +49,22 @@ type CourtOffer struct {
 // 换场请求
 type CourtExchangeRequest struct {
 	Model
-	ID          string `gorm:"primaryKey;size:50"`
-	FromStuID   string `gorm:"size:10;not null"` // 来自StuID
-	FromCourtID string `gorm:"size:50;not null"` // 来自CourtID
-	ExCourtID   string `gorm:"size:50;not null"` // TargetCourt
-	Status      string `gorm:"type:enum('pending','accepted','rejected');default:'pending'"`
+	ID          string      `gorm:"primaryKey;size:50"`
+	FromStuID   string      `gorm:"size:10;not null;index"` // 来自StuID
+	FromCourtID string      `gorm:"size:50;not null"`       // 来自CourtID
+	ExCourtID   string      `gorm:"size:50;not null;index"` // TargetCourtID
+	Status      string      `gorm:"not null;type:enum('pending','accepted','rejected');default:'pending'"`
+	FromCourt   CourtRecord `gorm:"-"`
+	ExCourt     CourtRecord `gorm:"-"`
 }
 
-func FetchOwnedCourts(studentID string, pagination Pagination) ([]CourtRecord, int64, error) {
+func ListOwnedCourts(studentID string, pagination Pagination) ([]CourtRecord, int64, error) {
 	var total int64
 	var courts []CourtRecord
 
 	fn := func(tx *gorm.DB) error {
-		query := tx.Where("owner_id = ? AND state = ?", studentID, "owned")
+		query := tx.Where("owner_id = ?", studentID).
+			Session(&gorm.Session{})
 		// 查询学生拥有的场地总数
 		if err := query.Model(&CourtRecord{}).
 			Count(&total).Error; err != nil {
@@ -83,6 +86,117 @@ func FetchOwnedCourts(studentID string, pagination Pagination) ([]CourtRecord, i
 		return nil, 0, e
 	}
 	return courts, total, nil
+}
+
+func ListInitiatedCourtReq(stuID string, pagination Pagination) ([]CourtExchangeRequest, int64, error) {
+	var total int64
+	var reqs []CourtExchangeRequest
+	fn := func(tx *gorm.DB) error {
+		query := tx.Where("from_stu_id = ?", stuID).
+			Session(&gorm.Session{})
+		// 查询学生发起的换场请求总数
+		if err := query.Model(&CourtExchangeRequest{}).
+			Count(&total).Error; err != nil {
+			return err
+		}
+		// 查询学生发起的换场请求列表
+		if err := query.
+			Order("updated_time DESC").
+			Offset(pagination.Offset()).
+			Limit(pagination.Limit()).
+			Find(&reqs).Error; err != nil {
+			return err
+		}
+
+		// 提取所有场地ID
+		courtIDs := make([]string, 0, len(reqs)*2)
+		for _, req := range reqs {
+			courtIDs = append(courtIDs, req.FromCourtID, req.ExCourtID)
+		}
+
+		// 一次性查询所有相关场地
+		var courts []CourtRecord
+		if err := tx.Model(&CourtRecord{}).Where("id IN ?", courtIDs).Find(&courts).Error; err != nil {
+			return err
+		}
+
+		// 构建场地ID到场地信息的映射
+		courtMap := make(map[string]*CourtRecord)
+		for _, court := range courts {
+			courtMap[court.ID] = &court
+		}
+
+		// 填充场地信息
+		for i, r := range reqs {
+			if court, ok := courtMap[r.FromCourtID]; ok {
+				reqs[i].FromCourt = *court
+			}
+			if court, ok := courtMap[r.ExCourtID]; ok {
+				reqs[i].ExCourt = *court
+			}
+		}
+
+		return nil
+	}
+	e := DB.Transaction(fn)
+	return reqs, total, e
+}
+
+func ListReceivedCourtReq(stuID string, pagination Pagination) ([]CourtExchangeRequest, int64, error) {
+	var total int64
+	var reqs []CourtExchangeRequest
+	// 找到target court的owner是当前stuID的所有request
+	fn := func(tx *gorm.DB) error {
+		query := tx.Model(&CourtExchangeRequest{}).
+			Joins("JOIN court_record ON court_record.id = court_exchange_request.ex_court_id").
+			Where("court_record.owner_id = ?", stuID).
+			Session(&gorm.Session{})
+
+		// 查询符合条件的换场请求总数
+		if err := query.Count(&total).Error; err != nil {
+			return err
+		}
+		// 查询符合条件的换场请求列表
+		if err := query.
+			Order("updated_at DESC").
+			Offset(pagination.Offset()).
+			Limit(pagination.Limit()).
+			Find(&reqs).Error; err != nil {
+			return err
+		}
+
+		// 提取所有场地ID
+		courtIDs := make([]string, 0, len(reqs)*2)
+		for _, req := range reqs {
+			courtIDs = append(courtIDs, req.FromCourtID, req.ExCourtID)
+		}
+
+		// 一次性查询所有相关场地
+		var courts []CourtRecord
+		if err := tx.Model(&CourtRecord{}).Where("id IN ?", courtIDs).Find(&courts).Error; err != nil {
+			return err
+		}
+
+		// 构建场地ID到场地信息的映射
+		courtMap := make(map[string]*CourtRecord)
+		for _, court := range courts {
+			courtMap[court.ID] = &court
+		}
+
+		// 填充场地信息
+		for i, r := range reqs {
+			if court, ok := courtMap[r.FromCourtID]; ok {
+				reqs[i].FromCourt = *court
+			}
+			if court, ok := courtMap[r.ExCourtID]; ok {
+				reqs[i].ExCourt = *court
+			}
+		}
+
+		return nil
+	}
+	e := DB.Transaction(fn)
+	return reqs, total, e
 }
 
 func CreateExCourt(req CourtExchangeRequest) error {
@@ -116,6 +230,74 @@ func CreateExCourt(req CourtExchangeRequest) error {
 		}
 		// 保存到数据库
 		if err := tx.Create(exchange).Error; err != nil {
+			return err
+		}
+		return nil
+	}
+
+	return DB.Transaction(fn)
+}
+
+func RejectExcourt(reqID string) error {
+	fn := func(tx *gorm.DB) error {
+		// 验证换场请求存在性
+		var exchange CourtExchangeRequest
+		if err := tx.Where("id = ?", reqID).
+			First(&exchange).Error; err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return NewBizError("exchange request not found")
+			}
+			return err
+		}
+
+		// 更新换场请求状态为拒绝
+		if err := tx.Model(&exchange).Update("status", Rejected).Error; err != nil {
+			return err
+		}
+
+		return nil
+	}
+
+	return DB.Transaction(fn)
+}
+
+func AcceptExCourt(reqID string) error {
+	fn := func(tx *gorm.DB) error {
+		// 验证换场请求存在性
+		var exchangeReq CourtExchangeRequest
+		if err := tx.Where("id = ?", reqID).
+			First(&exchangeReq).Error; err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return NewBizError("exchange request not found")
+			}
+			return err
+		}
+
+		// 交换两个场地的owner
+		var fromCourt, exCourt CourtRecord
+		if err := tx.Where("id = ?", exchangeReq.FromCourtID).
+			First(&fromCourt).Error; err != nil {
+			return err
+		}
+		if err := tx.Where("id = ?", exchangeReq.ExCourtID).
+			First(&exCourt).Error; err != nil {
+			return err
+		}
+		// 更新owner
+		if err := tx.Model(&CourtRecord{}).
+			Where("id = ?", exchangeReq.FromCourtID).
+			Update("owner_id", exCourt.OwnerID).Error; err != nil {
+			return err
+		}
+		if err := tx.Model(&CourtRecord{}).
+			Where("id = ?", exchangeReq.ExCourtID).
+			Update("owner_id", fromCourt.OwnerID).
+			Error; err != nil {
+			return err
+		}
+
+		// 更新换场请求状态
+		if err := tx.Model(&exchangeReq).Update("status", Accepted).Error; err != nil {
 			return err
 		}
 		return nil
