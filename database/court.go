@@ -102,13 +102,13 @@ func ListCourtRecords(req ListCourtRecordsReq) ([]CourtRecord, int64, error) {
 	return courts, total, nil
 }
 
-type ListCourtRequestReq struct {
+type ListExCourtRequestReq struct {
 	Pagination Pagination
 	StuID      string
 	FromSelf   bool // 是否是自己发起的
 }
 
-func ListCourtRequest(dbReq ListCourtRequestReq) ([]CourtExchangeRequest, int64, error) {
+func ListExCourtRequest(dbReq ListExCourtRequestReq) ([]CourtExchangeRequest, int64, error) {
 	var total int64
 	var reqs []CourtExchangeRequest
 	fn := func(tx *gorm.DB) error {

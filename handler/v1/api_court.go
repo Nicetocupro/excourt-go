@@ -1,7 +1,6 @@
 package v1
 
 import (
-	"errors"
 	"excourt/database"
 	"excourt/utils"
 	"fmt"
@@ -60,9 +59,6 @@ func (s *ExCourtServer) UploadCourt(ctx echo.Context) error {
 }
 
 func (s *ExCourtServer) ExchangeCourt(ctx echo.Context) error {
-	if s == nil {
-		return InnerError.WrapErr(errors.New("server is nil"))
-	}
 	w := ApiWrap(ctx)
 
 	// 解析请求数据
@@ -141,7 +137,7 @@ func (s *ExCourtServer) ListCourtRequest(ctx echo.Context) error {
 	studentID := ctx.Get(CtxKeyID).(string)
 
 	// 查询换场请求列表
-	requests, total, err := database.ListCourtRequest(database.ListCourtRequestReq{
+	requests, total, err := database.ListExCourtRequest(database.ListExCourtRequestReq{
 		Pagination: database.Pagination{
 			Number: req.PageNumber,
 			Size:   req.PageSize,
@@ -167,5 +163,39 @@ func (s *ExCourtServer) ListCourtRequest(ctx echo.Context) error {
 				UpdatedAt:   item.UpdatedAt,
 			}
 		}),
+	})
+}
+
+func (s *ExCourtServer) RespondExCourtRequest(ctx echo.Context) error {
+	w := ApiWrap(ctx)
+
+	// 解析请求数据
+	var req RespondExCourtRequestReq
+	if err := ctx.Bind(&req); err != nil {
+		return BadRequest.WrapErr(err)
+	}
+
+	// 参数校验
+	if req.ExcourtRequestId == "" {
+		return ErrMissingFields
+	}
+
+	// 根据 accept 参数决定接受或拒绝请求
+	var err error
+	if req.Accept {
+		err = database.AcceptExCourt(req.ExcourtRequestId)
+	} else {
+		err = database.RejectExcourt(req.ExcourtRequestId)
+	}
+
+	if err != nil {
+		if err, ok := err.(database.BizError); ok {
+			return BadRequest.WrapErr(err)
+		}
+		return InnerError.WrapErr(err)
+	}
+
+	return w.JSONOK(RespondExCourtRequestResp{
+		Status: true,
 	})
 }

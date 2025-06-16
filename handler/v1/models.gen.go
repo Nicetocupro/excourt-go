@@ -153,6 +153,21 @@ type ListCourtsResp struct {
 	Total int `json:"total"`
 }
 
+// RespondExCourtRequestReq defines model for RespondExCourtRequestReq.
+type RespondExCourtRequestReq struct {
+	// Accept 是否接受请求
+	Accept bool `json:"accept"`
+
+	// ExcourtRequestId 换场请求ID
+	ExcourtRequestId string `json:"excourt_request_id"`
+}
+
+// RespondExCourtRequestResp defines model for RespondExCourtRequestResp.
+type RespondExCourtRequestResp struct {
+	// Status 处理状态
+	Status bool `json:"status"`
+}
+
 // StudentLoginReq defines model for StudentLoginReq.
 type StudentLoginReq struct {
 	// Id 学生学号
@@ -250,6 +265,9 @@ type LoginStudentJSONRequestBody = StudentLoginReq
 
 // RegisterStudentJSONRequestBody defines body for RegisterStudent for application/json ContentType.
 type RegisterStudentJSONRequestBody = StudentRegisterReq
+
+// RespondExCourtRequestJSONRequestBody defines body for RespondExCourtRequest for application/json ContentType.
+type RespondExCourtRequestJSONRequestBody = RespondExCourtRequestReq
 
 // UpdateStudentProfileJSONRequestBody defines body for UpdateStudentProfile for application/json ContentType.
 type UpdateStudentProfileJSONRequestBody = UpdateStudentProfileReq

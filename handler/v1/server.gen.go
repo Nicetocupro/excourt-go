@@ -31,6 +31,9 @@ type ServerInterface interface {
 	// (POST /RegisterStudent)
 	RegisterStudent(ctx echo.Context) error
 
+	// (POST /RespondExCourtRequest)
+	RespondExCourtRequest(ctx echo.Context) error
+
 	// (PUT /UpdateStudentProfile)
 	UpdateStudentProfile(ctx echo.Context) error
 
@@ -106,6 +109,15 @@ func (w *ServerInterfaceWrapper) RegisterStudent(ctx echo.Context) error {
 	return err
 }
 
+// RespondExCourtRequest converts echo context to params.
+func (w *ServerInterfaceWrapper) RespondExCourtRequest(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.RespondExCourtRequest(ctx)
+	return err
+}
+
 // UpdateStudentProfile converts echo context to params.
 func (w *ServerInterfaceWrapper) UpdateStudentProfile(ctx echo.Context) error {
 	var err error
@@ -159,6 +171,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.POST(baseURL+"/LoginStudent", wrapper.LoginStudent)
 	router.GET(baseURL+"/Ping", wrapper.Ping)
 	router.POST(baseURL+"/RegisterStudent", wrapper.RegisterStudent)
+	router.POST(baseURL+"/RespondExCourtRequest", wrapper.RespondExCourtRequest)
 	router.PUT(baseURL+"/UpdateStudentProfile", wrapper.UpdateStudentProfile)
 	router.POST(baseURL+"/UploadCourt", wrapper.UploadCourt)
 
