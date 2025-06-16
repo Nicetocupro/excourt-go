@@ -15,4 +15,4 @@ go-dev-log:
 
 # 仅本地测试密码
 mysql-cli:
-	@docker exec -it mysql-dev mysql -u admin -p2252707
+	@docker exec -it mysql-dev mysql -u admin -P 3307 -p2252707

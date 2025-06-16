@@ -36,6 +36,8 @@ services:
   mysql-dev:
     image: mysql:8.0
     container_name: mysql-dev
+    ports:
+      - "3307:3306"
     environment:
       MYSQL_ROOT_PASSWORD: "123@!@*&^?><@*12^@#&^"
       MYSQL_DATABASE: excourt
@@ -48,8 +50,6 @@ services:
       interval: 5s
       timeout: 10s
       retries: 10
-    ports:
-      - "3306:3306"
 
 volumes:
   go-pkg: # 避免重复下载依赖
