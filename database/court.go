@@ -39,8 +39,9 @@ type CourtRecord struct {
 }
 
 // 拼场请求
-type CourtOffer struct {
+type CourtOfferReq struct {
 	Model
+	ID            string `gorm:"primaryKey;size:50"`
 	InitiatorID   string `gorm:"size:10;not null"`
 	TargetCourtID string `gorm:"size:50;not null"`
 	Status        string `gorm:"type:enum('pending','accepted','rejected');default:'pending'"`
@@ -56,6 +57,11 @@ type CourtExchangeRequest struct {
 	Status      string      `gorm:"not null;type:enum('pending','accepted','rejected');default:'pending'"`
 	FromCourt   CourtRecord `gorm:"-"`
 	ExCourt     CourtRecord `gorm:"-"`
+}
+
+func CreateCourtOfferReq(req CourtOfferReq) error {
+	req.ID = utils.UUID()
+	return DB.Create(&req).Error
 }
 
 func ListOwnedCourts(studentID string, pagination Pagination) ([]CourtRecord, int64, error) {
@@ -229,7 +235,7 @@ func CreateExCourt(req CourtExchangeRequest) error {
 			Status:      string(Pending),
 		}
 		// 保存到数据库
-		if err := tx.Create(exchange).Error; err != nil {
+		if err := tx.Create(&exchange).Error; err != nil {
 			return err
 		}
 		return nil
@@ -251,7 +257,8 @@ func RejectExcourt(reqID string) error {
 		}
 
 		// 更新换场请求状态为拒绝
-		if err := tx.Model(&exchange).Update("status", Rejected).Error; err != nil {
+		if err := tx.Model(&CourtExchangeRequest{}).
+			Update("status", Rejected).Error; err != nil {
 			return err
 		}
 
