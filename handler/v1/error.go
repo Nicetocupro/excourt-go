@@ -26,25 +26,23 @@ var (
 )
 
 func HTTPErrorHandler(err error, ctx echo.Context) {
-	if err, ok := err.(ApiError); ok {
+	switch err := err.(type) {
+	case ApiError:
 		ctx.JSON(http.StatusOK, CommonResponse{
 			Ecode: err.Code,
 			Msg:   err.String(),
 		})
-		return
-	}
-	if err, ok := err.(GenericErr); ok {
+	case GenericErr:
 		ctx.JSON(err.StatusCode, CommonResponse{
 			Ecode: -1,
 			Msg:   err.String(),
 		})
-		return
+	default:
+		ctx.JSON(http.StatusInternalServerError, CommonResponse{
+			Ecode: -1,
+			Msg:   err.Error(),
+		})
 	}
-	ctx.JSON(http.StatusInternalServerError, CommonResponse{
-		Ecode: -1,
-		Msg:   err.Error(),
-	})
-	return
 }
 
 func NewGenericError(statusCode int, msg string) GenericErr {
