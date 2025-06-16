@@ -53,6 +53,21 @@ type CourtsRespItem struct {
 // CourtsRespItemCampus 校区
 type CourtsRespItemCampus string
 
+// ExchangeCourtReq defines model for ExchangeCourtReq.
+type ExchangeCourtReq struct {
+	// CourtId 用于交换的场地ID
+	CourtId string `json:"court_id"`
+
+	// ExCourtId 想要交换的场地ID
+	ExCourtId string `json:"ex_court_id"`
+}
+
+// ExchangeCourtResp defines model for ExchangeCourtResp.
+type ExchangeCourtResp struct {
+	// Status 请求状态
+	Status bool `json:"status"`
+}
+
 // GetStudentCourtsReq defines model for GetStudentCourtsReq.
 type GetStudentCourtsReq struct {
 	// PageNumber 页码
@@ -146,6 +161,9 @@ type UploadCourtResp struct {
 	// CourtId 场地ID
 	CourtId string `json:"court_id"`
 }
+
+// ExchangeCourtJSONRequestBody defines body for ExchangeCourt for application/json ContentType.
+type ExchangeCourtJSONRequestBody = ExchangeCourtReq
 
 // GetStudentCourtsJSONRequestBody defines body for GetStudentCourts for application/json ContentType.
 type GetStudentCourtsJSONRequestBody = GetStudentCourtsReq

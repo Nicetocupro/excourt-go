@@ -1,6 +1,7 @@
 package v1
 
 import (
+	"errors"
 	"excourt/database"
 	"excourt/utils"
 	"fmt"
@@ -36,7 +37,6 @@ func (s *ExCourtServer) UploadCourt(ctx echo.Context) error {
 
 	// 生成场地号（可以根据需求自定义生成规则）
 	courtNo := fmt.Sprintf("%s-%d", req.Campus, time.Now().UnixNano())
-
 	// 创建场地记录
 	court := &database.CourtRecord{
 		ID:      utils.UUID(),
@@ -44,7 +44,6 @@ func (s *ExCourtServer) UploadCourt(ctx echo.Context) error {
 		Date:    req.Date.Time,
 		Time:    req.Time,
 		No:      courtNo,
-		State:   string(database.Owned),
 		OwnerID: studentID,
 	}
 
@@ -55,5 +54,43 @@ func (s *ExCourtServer) UploadCourt(ctx echo.Context) error {
 
 	return w.JSONOK(UploadCourtResp{
 		CourtId: court.ID,
+	})
+}
+
+func (s *ExCourtServer) ExchangeCourt(ctx echo.Context) error {
+	if s == nil {
+		return InnerError.WrapErr(errors.New("server is nil"))
+	}
+	w := ApiWrap(ctx)
+
+	// 解析请求数据
+	var req ExchangeCourtReq
+	if err := ctx.Bind(&req); err != nil {
+		return BadRequest.WrapErr(err)
+	}
+
+	// TODO: 更多参数校验
+	if req.ExCourtId == "" || req.CourtId == "" {
+		return BadRequest.WrapErr(errors.New("missing required fields"))
+	}
+
+	// 从JWT中获取学生ID
+	studentID := ctx.Get(CtxKeyID).(string)
+
+	err := database.CreateExCourt(database.CourtExchangeRequest{
+		ID:          utils.UUID(),
+		FromStuID:   studentID,
+		ExCourtID:   req.ExCourtId,
+		FromCourtID: req.CourtId,
+	})
+	if err != nil {
+		if err, ok := err.(database.BizError); ok {
+			return BadRequest.WrapErr(err)
+		}
+		return InnerError.WrapErr(err)
+	}
+
+	return w.JSONOK(ExchangeCourtResp{
+		Status: true,
 	})
 }
