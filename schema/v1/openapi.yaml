@@ -89,6 +89,49 @@ paths:
                     properties:
                       Data:
                         $ref: "#/components/schemas/GetStudentCourtsResp"
+  /CreateChat:
+    post:
+      operationId: CreateChat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateChatReq"
+      responses:
+        "200":
+          description: 创建聊天成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/CreateChatResp"
+  /DeleteChat:
+    delete:
+      operationId: DeleteChat
+      parameters:
+        - name: chat_id
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/DeleteChatReq"
+      responses:
+        "200":
+          description: 删除聊天成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/DeleteChatResp"
+                
   /Ping:
     get:
       operationId: Ping
@@ -241,3 +284,39 @@ components:
           minimum: 1
           maximum: 50
           description: "每页记录数"
+    CreateChatReq:
+      type: object
+      properties:
+        creater_id:
+          type: string
+          description: "学生学号"
+        receiver_id:
+          type: string
+          description: "好友学号"
+      required:
+        - creater_id
+        - receiver_id
+    CreateChatResp:
+      type: object
+      properties:
+        status:
+          type: boolean
+          description: "聊天创建状态"
+      required:
+        - status
+    DeleteChatReq:
+      type: object
+      properties:
+        chat_id:
+          type: string
+          description: "聊天ID"
+      required:
+        - chat_id
+    DeleteChatResp:
+      type: object
+      properties:
+        status:
+          type: boolean
+          description: "聊天删除状态"
+      required:
+        - status

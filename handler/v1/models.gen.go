@@ -45,6 +45,33 @@ type CourtsRespItem struct {
 // CourtsRespItemCampus 校区
 type CourtsRespItemCampus string
 
+// CreateChatReq defines model for CreateChatReq.
+type CreateChatReq struct {
+	// CreaterId 学生学号
+	CreaterId string `json:"creater_id"`
+
+	// ReceiverId 好友学号
+	ReceiverId string `json:"receiver_id"`
+}
+
+// CreateChatResp defines model for CreateChatResp.
+type CreateChatResp struct {
+	// Status 聊天创建状态
+	Status bool `json:"status"`
+}
+
+// DeleteChatReq defines model for DeleteChatReq.
+type DeleteChatReq struct {
+	// ChatId 聊天ID
+	ChatId string `json:"chat_id"`
+}
+
+// DeleteChatResp defines model for DeleteChatResp.
+type DeleteChatResp struct {
+	// Status 聊天删除状态
+	Status bool `json:"status"`
+}
+
 // GetStudentCourtsReq defines model for GetStudentCourtsReq.
 type GetStudentCourtsReq struct {
 	// PageNumber 页码
@@ -117,6 +144,14 @@ type UpdateStudentProfileResp struct {
 	// Status 更新状态
 	Status bool `json:"status"`
 }
+
+// DeleteChatParams defines parameters for DeleteChat.
+type DeleteChatParams struct {
+	ChatId DeleteChatReq `form:"chat_id" json:"chat_id"`
+}
+
+// CreateChatJSONRequestBody defines body for CreateChat for application/json ContentType.
+type CreateChatJSONRequestBody = CreateChatReq
 
 // GetStudentCourtsJSONRequestBody defines body for GetStudentCourts for application/json ContentType.
 type GetStudentCourtsJSONRequestBody = GetStudentCourtsReq

@@ -4,11 +4,21 @@
 package v1
 
 import (
+	"fmt"
+	"net/http"
+
 	"github.com/labstack/echo/v4"
+	"github.com/oapi-codegen/runtime"
 )
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
+
+	// (POST /CreateChat)
+	CreateChat(ctx echo.Context) error
+
+	// (DELETE /DeleteChat)
+	DeleteChat(ctx echo.Context, params DeleteChatParams) error
 
 	// (POST /GetStudentCourts)
 	GetStudentCourts(ctx echo.Context) error
@@ -29,6 +39,33 @@ type ServerInterface interface {
 // ServerInterfaceWrapper converts echo contexts to parameters.
 type ServerInterfaceWrapper struct {
 	Handler ServerInterface
+}
+
+// CreateChat converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateChat(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateChat(ctx)
+	return err
+}
+
+// DeleteChat converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteChat(ctx echo.Context) error {
+	var err error
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DeleteChatParams
+	// ------------- Required query parameter "chat_id" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "chat_id", ctx.QueryParams(), &params.ChatId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter chat_id: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteChat(ctx, params)
+	return err
 }
 
 // GetStudentCourts converts echo context to params.
@@ -104,6 +141,8 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 		Handler: si,
 	}
 
+	router.POST(baseURL+"/CreateChat", wrapper.CreateChat)
+	router.DELETE(baseURL+"/DeleteChat", wrapper.DeleteChat)
 	router.POST(baseURL+"/GetStudentCourts", wrapper.GetStudentCourts)
 	router.POST(baseURL+"/LoginStudent", wrapper.LoginStudent)
 	router.GET(baseURL+"/Ping", wrapper.Ping)
