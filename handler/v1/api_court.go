@@ -72,7 +72,7 @@ func (s *ExCourtServer) ExchangeCourt(ctx echo.Context) error {
 
 	// TODO: 更多参数校验
 	if req.ExCourtId == "" || req.CourtId == "" {
-		return BadRequest.WrapErr(errors.New("missing required fields"))
+		return ErrMissingFields
 	}
 
 	// 从JWT中获取学生ID
@@ -107,7 +107,7 @@ func (s *ExCourtServer) GetSendCourt(ctx echo.Context) error {
 
 	// 参数校验
 	if req.CourtId == "" {
-		return BadRequest.WrapErr(errors.New("missing required fields"))
+		return ErrMissingFields
 	}
 
 	// 从JWT中获取学生ID

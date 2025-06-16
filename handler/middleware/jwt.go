@@ -29,7 +29,7 @@ func JWT(secret []byte) echo.MiddlewareFunc {
 			// 获取 token
 			tokenString := c.Request().Header.Get("Authorization")
 			if tokenString == "" {
-				return v1.BadRequest.WrapErr(v1.ErrMissingToken)
+				return v1.ErrMissingToken
 			}
 
 			// 移除 Bearer 前缀
@@ -45,18 +45,18 @@ func JWT(secret []byte) echo.MiddlewareFunc {
 			})
 
 			if err != nil {
-				return v1.BadRequest.WrapErr(v1.ErrInvalidToken.WrapErr(err))
+				return v1.ErrInvalidToken
 			}
 
 			// 验证 token 是否有效
 			if !token.Valid {
-				return v1.BadRequest.WrapErr(v1.ErrInvalidToken)
+				return v1.ErrInvalidToken
 			}
 
 			// 将 claims 存储到上下文中
 			claims, ok := token.Claims.(jwt.MapClaims)
 			if !ok {
-				return v1.BadRequest.WrapErr(v1.ErrInvalidToken)
+				return v1.ErrInvalidToken
 			}
 
 			c.Set(v1.CtxKeyID, claims["student_id"])

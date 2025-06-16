@@ -51,7 +51,7 @@ func (s *ExCourtServer) RegisterStudent(ctx echo.Context) error {
 		return BadRequest.WrapErr(err)
 	}
 	if req.Id == "" || req.Name == "" || req.Password == "" || req.Nickname == "" {
-		return BadRequest.WrapErr(ErrMissingFields)
+		return ErrMissingFields
 	}
 
 	// 加密密码
@@ -92,13 +92,13 @@ func (s *ExCourtServer) UpdateStudentProfile(ctx echo.Context) error {
 	}
 
 	// 从JWT中获取学生ID
-	studentID := ctx.Get("student_id").(string)
+	studentID := ctx.Get(CtxKeyID).(string)
 
 	// 获取学生信息
 	student, err := database.GetStudentByID(studentID)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return BadRequest.WrapErr(ErrStudentNotFound)
+			return ErrStudentNotFound
 		}
 		return InnerError.WrapErr(err)
 	}
@@ -122,7 +122,7 @@ func (s *ExCourtServer) UpdateStudentProfile(ctx echo.Context) error {
 	// 保存更新
 	if err := database.DB.Save(student).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return BadRequest.WrapErr(ErrStudentNotFound)
+			return ErrStudentNotFound
 		}
 		return InnerError.WrapErr(err)
 	}
@@ -143,7 +143,7 @@ func (s *ExCourtServer) LoginStudent(ctx echo.Context) error {
 	student, err := database.GetStudentByID(req.Id)
 	// 判断gorm.ErrRecordNotFound
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return BadRequest.WrapErr(ErrStudentNotFound)
+		return ErrStudentNotFound
 	}
 	if err != nil {
 		return InnerError.WrapErr(err)
@@ -151,7 +151,7 @@ func (s *ExCourtServer) LoginStudent(ctx echo.Context) error {
 
 	// 验证密码
 	if !verifyPassword(student.Password, req.Password) {
-		return BadRequest.WrapErr(ErrInvalidPassword)
+		return ErrInvalidPassword
 	}
 
 	// 生成JWT token
