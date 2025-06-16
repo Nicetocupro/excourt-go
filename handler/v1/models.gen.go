@@ -47,8 +47,29 @@ type StudentRegisterResp struct {
 	Status bool `json:"status"`
 }
 
+// UpdateStudentProfileReq defines model for UpdateStudentProfileReq.
+type UpdateStudentProfileReq struct {
+	// Nickname 新的昵称
+	Nickname *string `json:"nickname,omitempty"`
+
+	// Password 新的密码
+	Password *string `json:"password,omitempty"`
+
+	// Phone 新的电话号码
+	Phone *string `json:"phone,omitempty"`
+}
+
+// UpdateStudentProfileResp defines model for UpdateStudentProfileResp.
+type UpdateStudentProfileResp struct {
+	// Status 更新状态
+	Status bool `json:"status"`
+}
+
 // LoginStudentJSONRequestBody defines body for LoginStudent for application/json ContentType.
 type LoginStudentJSONRequestBody = StudentLoginReq
 
 // RegisterStudentJSONRequestBody defines body for RegisterStudent for application/json ContentType.
 type RegisterStudentJSONRequestBody = StudentRegisterReq
+
+// UpdateStudentProfileJSONRequestBody defines body for UpdateStudentProfile for application/json ContentType.
+type UpdateStudentProfileJSONRequestBody = UpdateStudentProfileReq

@@ -47,6 +47,27 @@ paths:
                     properties:
                       Data:
                         $ref: "#/components/schemas/StudentLoginResp"
+  /UpdateStudentProfile:
+    put:
+      operationId: UpdateStudentProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateStudentProfileReq"
+      responses:
+        "200":
+          description: 修改个人信息成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/UpdateStudentProfileResp"
   /Ping:
     get:
       operationId: Ping
@@ -120,3 +141,23 @@ components:
           description: "JWT访问令牌"
       required:
         - access_token
+    UpdateStudentProfileReq:
+      type: object
+      properties:
+        nickname:
+          type: string
+          description: "新的昵称"
+        phone:
+          type: string
+          description: "新的电话号码"
+        password:
+          type: string
+          description: "新的密码"
+    UpdateStudentProfileResp:
+      type: object
+      properties:
+        status:
+          type: boolean
+          description: "更新状态"
+      required:
+        - status

@@ -6,6 +6,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/labstack/echo/v4"
+	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
 
 	"excourt/database"
@@ -21,6 +22,26 @@ func NewExCourtServer(jwtSecret string) *ExCourtServer {
 	}
 }
 
+const (
+	// bcrypt cost factor
+	bcryptCost = 13
+)
+
+// hashPassword 使用 bcrypt 加密密码
+func hashPassword(password string) (string, error) {
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcryptCost)
+	if err != nil {
+		return "", err
+	}
+	return string(hash), nil
+}
+
+// verifyPassword 验证密码是否正确
+func verifyPassword(hashedPassword, password string) bool {
+	err := bcrypt.CompareHashAndPassword([]byte(hashedPassword), []byte(password))
+	return err == nil
+}
+
 func (s *ExCourtServer) RegisterStudent(ctx echo.Context) error {
 	w := ApiWrap(ctx)
 	var req StudentRegisterReq
@@ -31,13 +52,19 @@ func (s *ExCourtServer) RegisterStudent(ctx echo.Context) error {
 		return BadRequest.WrapErr(ErrMissingFields)
 	}
 
+	// 加密密码
+	hashedPassword, err := hashPassword(req.Password)
+	if err != nil {
+		return InnerError.WrapErr(err)
+	}
+
 	// 创建学生记录
 	student := &database.Student{
 		ID:       req.Id,
 		Name:     req.Name,
 		Nickname: req.Nickname,
 		Phone:    req.Phone,
-		Password: req.Password,
+		Password: hashedPassword,
 		Credit:   100,
 		Level:    1,
 		Status:   1,
@@ -48,6 +75,57 @@ func (s *ExCourtServer) RegisterStudent(ctx echo.Context) error {
 		return InnerError.WrapErr(err)
 	}
 	return w.JSONOK(StudentRegisterResp{
+		Status: true,
+	})
+}
+
+func (s *ExCourtServer) UpdateStudentProfile(ctx echo.Context) error {
+	if s == nil {
+		return InnerError.WrapErr(errors.New("server is nil"))
+	}
+	w := ApiWrap(ctx)
+	var req UpdateStudentProfileReq
+	if err := ctx.Bind(&req); err != nil {
+		return BadRequest.WrapErr(err)
+	}
+
+	// 从JWT中获取学生ID
+	studentID := ctx.Get("student_id").(string)
+
+	// 获取学生信息
+	student, err := database.GetStudentByID(studentID)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return BadRequest.WrapErr(ErrStudentNotFound)
+		}
+		return InnerError.WrapErr(err)
+	}
+
+	// 更新学生信息, 校验非空
+	if req.Nickname != nil && *req.Nickname != "" {
+		student.Nickname = *req.Nickname
+	}
+	if req.Phone != nil && *req.Phone != "" {
+		student.Phone = req.Phone
+	}
+	if req.Password != nil && *req.Password != "" {
+		// 加密新密码
+		hashedPassword, err := hashPassword(*req.Password)
+		if err != nil {
+			return InnerError.WrapErr(err)
+		}
+		student.Password = hashedPassword
+	}
+
+	// 保存更新
+	if err := database.DB.Save(student).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return BadRequest.WrapErr(ErrStudentNotFound)
+		}
+		return InnerError.WrapErr(err)
+	}
+
+	return w.JSONOK(UpdateStudentProfileResp{
 		Status: true,
 	})
 }
@@ -70,7 +148,7 @@ func (s *ExCourtServer) LoginStudent(ctx echo.Context) error {
 	}
 
 	// 验证密码
-	if student.Password != req.Password {
+	if !verifyPassword(student.Password, req.Password) {
 		return BadRequest.WrapErr(ErrInvalidPassword)
 	}
 
