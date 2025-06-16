@@ -29,11 +29,12 @@ const (
 type CourtRecord struct {
 	Model
 	ID        string    `gorm:"primaryKey;size:50"`
-	Campus    string    `gorm:"type:enum('JiaDing','SiPing','Huxi','HuBei');default:'JiaDing'"` // 场地所属校区
-	Date      time.Time `gorm:"type:date;not null"`                                             // 场地日期
+	Campus    string    `gorm:"type:enum('JiaDing','SiPing','Huxi','HuBei');not null"` // 场地所属校区
+	Date      time.Time `gorm:"type:date;not null"`                                    // 场地日期
 	Time      int       `gorm:"not null"`
 	No        string    `gorm:"size:50;not null"` // 场地号
 	OwnerID   string    `gorm:"size:10;not null"`
+	ForSend   bool      `gorm:"not null;default:false"`
 	QRCodeURL string    `gorm:"size:255"` // 场地码的URL
 }
 
@@ -85,8 +86,6 @@ func FetchOwnedCourts(studentID string, pagination Pagination) ([]CourtRecord, i
 }
 
 func CreateExCourt(req CourtExchangeRequest) error {
-	// NOTE: 因为涉及到业务层的交互，因此这里不放到DB层去做
-	// 开始事务
 	fn := func(tx *gorm.DB) error {
 		// 验证场地存在性和所有权
 		var court CourtRecord

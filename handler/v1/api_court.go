@@ -45,6 +45,7 @@ func (s *ExCourtServer) UploadCourt(ctx echo.Context) error {
 		Time:    req.Time,
 		No:      courtNo,
 		OwnerID: studentID,
+		ForSend: req.ForSend, // Note: 如果是false实际上也就会当作false, 符合预期
 	}
 
 	// 保存到数据库

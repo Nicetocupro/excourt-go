@@ -297,10 +297,14 @@ components:
         time:
           type: integer
           description: "时间段（0-12）"
+        for_send:
+          type: boolean
+          description: "是否用于赠送"
       required:
         - campus
         - date
         - time
+        - for_send
     UploadCourtResp:
       type: object
       properties:

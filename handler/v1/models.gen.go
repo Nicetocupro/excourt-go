@@ -149,6 +149,9 @@ type UploadCourtReq struct {
 	// Date 日期
 	Date openapi_types.Date `json:"date"`
 
+	// ForSend 是否用于赠送
+	ForSend bool `json:"for_send"`
+
 	// Time 时间段（0-12）
 	Time int `json:"time"`
 }
