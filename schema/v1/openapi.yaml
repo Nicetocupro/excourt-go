@@ -131,8 +131,48 @@ paths:
                     properties:
                       Data:
                         $ref: "#/components/schemas/DeleteChatResp"
-                
-  /Ping:
+  /SendMessage:
+    post:
+      operationId: SendMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageReq"
+      responses:
+        "200":
+          description: 发送消息成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/SendMessageResp"
+  /GetChatMessages:
+    post:
+      operationId: GetChatMessages
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GetChatMessagesReq"
+      responses:
+        "200":
+          description: 获取聊天消息成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/GetChatMessagesResp"
     get:
       operationId: Ping
       responses:
@@ -287,15 +327,15 @@ components:
     CreateChatReq:
       type: object
       properties:
-        creater_id:
+        chatter1_id:
           type: string
           description: "学生学号"
-        receiver_id:
+        chatter2_id:
           type: string
           description: "好友学号"
       required:
-        - creater_id
-        - receiver_id
+        - chatter1_id
+        - chatter2_id
     CreateChatResp:
       type: object
       properties:
@@ -320,3 +360,89 @@ components:
           description: "聊天删除状态"
       required:
         - status
+    SendMessageReq:
+      type: object
+      properties:
+        chat_id:
+          type: string
+          description: "聊天ID"
+        sender_id:
+          type: string
+          description: "发送者学号"
+        content:
+          type: string
+          description: "消息内容"
+        content_type:
+          type: integer
+          description: "消息类型（0: 文本, 1: 图片）"
+      required:
+        - chat_id
+        - sender_id
+        - content
+        - content_type
+    SendMessageResp:
+      type: object
+      properties:
+        status:
+          type: boolean
+          description: "消息发送状态"
+      required:
+        - status
+    GetChatMessagesReq:
+      type: object
+      properties:
+        chatter_id:
+          type: string
+          description: "聊天者学号"
+        page_number:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: "页码"
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 50
+          description: "每页记录数"
+      required:
+        - chatter_id
+        - page_number
+        - page_size
+    ChatMessageItem:
+      type: object
+      properties:
+        chat_id:
+          type: string
+          description: "聊天ID"
+        sender_id:
+          type: string
+          description: "发送者学号"
+        content:
+          type: string
+          description: "消息内容"
+        content_type:
+          type: integer
+          description: "消息类型（0: 文本, 1: 图片）"
+        timestamp:
+          type: string
+          format: date-time
+          description: "消息时间戳"
+      required:
+        - chat_id
+        - sender_id
+        - content
+        - content_type
+        - timestamp
+    GetChatMessagesResp:
+      type: object
+      properties:
+        total:
+          type: integer
+          description: "总消息数"
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatMessageItem"
+      required:
+        - total
+        - messages

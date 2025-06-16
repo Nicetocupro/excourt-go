@@ -4,6 +4,8 @@
 package v1
 
 import (
+	"time"
+
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
@@ -14,6 +16,24 @@ const (
 	JiaDing CourtsRespItemCampus = "JiaDing"
 	SiPing  CourtsRespItemCampus = "SiPing"
 )
+
+// ChatMessageItem defines model for ChatMessageItem.
+type ChatMessageItem struct {
+	// ChatId 聊天ID
+	ChatId string `json:"chat_id"`
+
+	// Content 消息内容
+	Content string `json:"content"`
+
+	// ContentType 消息类型（0: 文本, 1: 图片）
+	ContentType int `json:"content_type"`
+
+	// SenderId 发送者学号
+	SenderId string `json:"sender_id"`
+
+	// Timestamp 消息时间戳
+	Timestamp time.Time `json:"timestamp"`
+}
 
 // CommonResponse defines model for CommonResponse.
 type CommonResponse struct {
@@ -47,11 +67,11 @@ type CourtsRespItemCampus string
 
 // CreateChatReq defines model for CreateChatReq.
 type CreateChatReq struct {
-	// CreaterId 学生学号
-	CreaterId string `json:"creater_id"`
+	// Chatter1Id 学生学号
+	Chatter1Id string `json:"chatter1_id"`
 
-	// ReceiverId 好友学号
-	ReceiverId string `json:"receiver_id"`
+	// Chatter2Id 好友学号
+	Chatter2Id string `json:"chatter2_id"`
 }
 
 // CreateChatResp defines model for CreateChatResp.
@@ -72,6 +92,26 @@ type DeleteChatResp struct {
 	Status bool `json:"status"`
 }
 
+// GetChatMessagesReq defines model for GetChatMessagesReq.
+type GetChatMessagesReq struct {
+	// ChatterId 聊天者学号
+	ChatterId string `json:"chatter_id"`
+
+	// PageNumber 页码
+	PageNumber int `json:"page_number"`
+
+	// PageSize 每页记录数
+	PageSize int `json:"page_size"`
+}
+
+// GetChatMessagesResp defines model for GetChatMessagesResp.
+type GetChatMessagesResp struct {
+	Messages []ChatMessageItem `json:"messages"`
+
+	// Total 总消息数
+	Total int `json:"total"`
+}
+
 // GetStudentCourtsReq defines model for GetStudentCourtsReq.
 type GetStudentCourtsReq struct {
 	// PageNumber 页码
@@ -87,6 +127,27 @@ type GetStudentCourtsResp struct {
 
 	// Total 总记录数
 	Total int `json:"total"`
+}
+
+// SendMessageReq defines model for SendMessageReq.
+type SendMessageReq struct {
+	// ChatId 聊天ID
+	ChatId string `json:"chat_id"`
+
+	// Content 消息内容
+	Content string `json:"content"`
+
+	// ContentType 消息类型（0: 文本, 1: 图片）
+	ContentType int `json:"content_type"`
+
+	// SenderId 发送者学号
+	SenderId string `json:"sender_id"`
+}
+
+// SendMessageResp defines model for SendMessageResp.
+type SendMessageResp struct {
+	// Status 消息发送状态
+	Status bool `json:"status"`
 }
 
 // StudentLoginReq defines model for StudentLoginReq.
@@ -153,6 +214,9 @@ type DeleteChatParams struct {
 // CreateChatJSONRequestBody defines body for CreateChat for application/json ContentType.
 type CreateChatJSONRequestBody = CreateChatReq
 
+// GetChatMessagesJSONRequestBody defines body for GetChatMessages for application/json ContentType.
+type GetChatMessagesJSONRequestBody = GetChatMessagesReq
+
 // GetStudentCourtsJSONRequestBody defines body for GetStudentCourts for application/json ContentType.
 type GetStudentCourtsJSONRequestBody = GetStudentCourtsReq
 
@@ -161,6 +225,9 @@ type LoginStudentJSONRequestBody = StudentLoginReq
 
 // RegisterStudentJSONRequestBody defines body for RegisterStudent for application/json ContentType.
 type RegisterStudentJSONRequestBody = StudentRegisterReq
+
+// SendMessageJSONRequestBody defines body for SendMessage for application/json ContentType.
+type SendMessageJSONRequestBody = SendMessageReq
 
 // UpdateStudentProfileJSONRequestBody defines body for UpdateStudentProfile for application/json ContentType.
 type UpdateStudentProfileJSONRequestBody = UpdateStudentProfileReq

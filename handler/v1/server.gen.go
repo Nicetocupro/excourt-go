@@ -20,17 +20,23 @@ type ServerInterface interface {
 	// (DELETE /DeleteChat)
 	DeleteChat(ctx echo.Context, params DeleteChatParams) error
 
+	// (GET /GetChatMessages)
+	Ping(ctx echo.Context) error
+
+	// (POST /GetChatMessages)
+	GetChatMessages(ctx echo.Context) error
+
 	// (POST /GetStudentCourts)
 	GetStudentCourts(ctx echo.Context) error
 
 	// (POST /LoginStudent)
 	LoginStudent(ctx echo.Context) error
 
-	// (GET /Ping)
-	Ping(ctx echo.Context) error
-
 	// (POST /RegisterStudent)
 	RegisterStudent(ctx echo.Context) error
+
+	// (POST /SendMessage)
+	SendMessage(ctx echo.Context) error
 
 	// (PUT /UpdateStudentProfile)
 	UpdateStudentProfile(ctx echo.Context) error
@@ -68,6 +74,24 @@ func (w *ServerInterfaceWrapper) DeleteChat(ctx echo.Context) error {
 	return err
 }
 
+// Ping converts echo context to params.
+func (w *ServerInterfaceWrapper) Ping(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.Ping(ctx)
+	return err
+}
+
+// GetChatMessages converts echo context to params.
+func (w *ServerInterfaceWrapper) GetChatMessages(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetChatMessages(ctx)
+	return err
+}
+
 // GetStudentCourts converts echo context to params.
 func (w *ServerInterfaceWrapper) GetStudentCourts(ctx echo.Context) error {
 	var err error
@@ -86,21 +110,21 @@ func (w *ServerInterfaceWrapper) LoginStudent(ctx echo.Context) error {
 	return err
 }
 
-// Ping converts echo context to params.
-func (w *ServerInterfaceWrapper) Ping(ctx echo.Context) error {
-	var err error
-
-	// Invoke the callback with all the unmarshaled arguments
-	err = w.Handler.Ping(ctx)
-	return err
-}
-
 // RegisterStudent converts echo context to params.
 func (w *ServerInterfaceWrapper) RegisterStudent(ctx echo.Context) error {
 	var err error
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.RegisterStudent(ctx)
+	return err
+}
+
+// SendMessage converts echo context to params.
+func (w *ServerInterfaceWrapper) SendMessage(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.SendMessage(ctx)
 	return err
 }
 
@@ -143,10 +167,12 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 
 	router.POST(baseURL+"/CreateChat", wrapper.CreateChat)
 	router.DELETE(baseURL+"/DeleteChat", wrapper.DeleteChat)
+	router.GET(baseURL+"/GetChatMessages", wrapper.Ping)
+	router.POST(baseURL+"/GetChatMessages", wrapper.GetChatMessages)
 	router.POST(baseURL+"/GetStudentCourts", wrapper.GetStudentCourts)
 	router.POST(baseURL+"/LoginStudent", wrapper.LoginStudent)
-	router.GET(baseURL+"/Ping", wrapper.Ping)
 	router.POST(baseURL+"/RegisterStudent", wrapper.RegisterStudent)
+	router.POST(baseURL+"/SendMessage", wrapper.SendMessage)
 	router.PUT(baseURL+"/UpdateStudentProfile", wrapper.UpdateStudentProfile)
 
 }
