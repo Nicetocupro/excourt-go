@@ -227,6 +227,21 @@ type ListCourtsResp struct {
 	Total int `json:"total"`
 }
 
+// RespondCourtOfferReq defines model for RespondCourtOfferReq.
+type RespondCourtOfferReq struct {
+	// Accept 是否接受请求
+	Accept bool `json:"accept"`
+
+	// OfferRequestId 赠送请求ID
+	OfferRequestId string `json:"offer_request_id"`
+}
+
+// RespondCourtOfferResp defines model for RespondCourtOfferResp.
+type RespondCourtOfferResp struct {
+	// Status 处理状态
+	Status bool `json:"status"`
+}
+
 // RespondExCourtRequestReq defines model for RespondExCourtRequestReq.
 type RespondExCourtRequestReq struct {
 	// Accept 是否接受请求
@@ -342,6 +357,9 @@ type LoginStudentJSONRequestBody = StudentLoginReq
 
 // RegisterStudentJSONRequestBody defines body for RegisterStudent for application/json ContentType.
 type RegisterStudentJSONRequestBody = StudentRegisterReq
+
+// RespondCourtOfferJSONRequestBody defines body for RespondCourtOffer for application/json ContentType.
+type RespondCourtOfferJSONRequestBody = RespondCourtOfferReq
 
 // RespondExCourtRequestJSONRequestBody defines body for RespondExCourtRequest for application/json ContentType.
 type RespondExCourtRequestJSONRequestBody = RespondExCourtRequestReq

@@ -25,6 +25,13 @@ const (
 	Rejected CourtReqStatus = "rejected"
 )
 
+type CourtRecordStatus string
+
+const (
+	Participated CourtRecordStatus = "participated"
+	Owned        CourtRecordStatus = "owned"
+)
+
 // 拥有的场地记录
 type CourtRecord struct {
 	Model
@@ -36,6 +43,7 @@ type CourtRecord struct {
 	OwnerID   string    `gorm:"size:10;not null;index"`
 	ForSend   bool      `gorm:"not null;default:false"`
 	QRCodeURL string    `gorm:"size:255"` // 场地码的URL
+	Status    string    `gorm:"not null;type:enum('participated','owned');default:'owned'"`
 }
 
 // 拼场请求
@@ -62,6 +70,13 @@ type CourtExchangeRequest struct {
 func CreateCourtOfferReq(req CourtOfferRequest) error {
 	req.ID = utils.UUID()
 	return DB.Create(&req).Error
+}
+
+func CreateCourtRecord(court *CourtRecord) error {
+	court.ID = utils.UUID()
+	court.Status = string(Owned)
+	err := DB.Create(court).Error
+	return err
 }
 
 type ListCourtRecordsReq struct {
@@ -174,10 +189,12 @@ func ListExCourtRequest(dbReq ListExCourtRequestReq) ([]CourtExchangeRequest, in
 }
 
 func CreateExCourt(req CourtExchangeRequest) error {
+	req.ID = utils.UUID()
 	fn := func(tx *gorm.DB) error {
 		// 验证场地存在性和所有权
 		var court CourtRecord
-		if err := tx.Where("id = ? AND owner_id = ?", req.FromCourtID, req.FromStuID).
+		if err := tx.Where("id = ? AND owner_id = ? AND status = ?",
+			req.FromCourtID, req.FromStuID, Owned).
 			First(&court).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
 				return NewBizError("court not found or not owned by you")
@@ -187,7 +204,8 @@ func CreateExCourt(req CourtExchangeRequest) error {
 
 		// 验证目标场地存在性
 		var exCourt CourtRecord
-		if err := tx.Where("id = ?", req.ExCourtID).
+		if err := tx.Where("id = ? AND owner_id <> ? AND status = ?",
+			req.ExCourtID, req.FromStuID, Owned).
 			First(&exCourt).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
 				return NewBizError("exchange court not found")
@@ -348,4 +366,73 @@ func ListCourtOfferRequest(dbReq ListCourtOfferRequestReq) ([]CourtOfferRequest,
 	}
 	e := DB.Transaction(fn)
 	return reqs, total, e
+}
+
+func RejectCourtOffer(reqID string) error {
+	fn := func(tx *gorm.DB) error {
+		// 验证赠送请求存在性
+		var offer CourtOfferRequest
+		if err := tx.Where("id = ?", reqID).
+			First(&offer).Error; err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return NewBizError("offer request not found")
+			}
+			return err
+		}
+
+		// 更新赠送请求状态为拒绝
+		if err := tx.Model(&offer).Update("status", Rejected).Error; err != nil {
+			return err
+		}
+
+		return nil
+	}
+
+	return DB.Transaction(fn)
+}
+
+func AcceptCourtOffer(reqID string) error {
+	fn := func(tx *gorm.DB) error {
+		// 验证赠送请求存在性
+		var offer CourtOfferRequest
+		if err := tx.Where("id = ?", reqID).
+			First(&offer).Error; err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return NewBizError("offer request not found")
+			}
+			return err
+		}
+
+		// 获取目标场地信息
+		var targetCourt CourtRecord
+		if err := tx.Where("id = ?", offer.TargetCourtID).
+			First(&targetCourt).Error; err != nil {
+			return err
+		}
+
+		// 创建新的参与记录
+		newRecord := CourtRecord{
+			ID:        utils.UUID(),
+			Campus:    targetCourt.Campus,
+			Date:      targetCourt.Date,
+			Time:      targetCourt.Time,
+			No:        targetCourt.No,
+			OwnerID:   offer.InitiatorID,
+			ForSend:   false,
+			QRCodeURL: targetCourt.QRCodeURL,
+			Status:    string(Participated),
+		}
+		if err := tx.Create(&newRecord).Error; err != nil {
+			return err
+		}
+
+		// 更新请求状态为已接受
+		if err := tx.Model(&offer).Update("status", Accepted).Error; err != nil {
+			return err
+		}
+
+		return nil
+	}
+
+	return DB.Transaction(fn)
 }

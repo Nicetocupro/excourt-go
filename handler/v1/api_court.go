@@ -2,7 +2,6 @@ package v1
 
 import (
 	"excourt/database"
-	"excourt/utils"
 	"fmt"
 	"time"
 
@@ -39,7 +38,6 @@ func (s *ExCourtServer) UploadCourt(ctx echo.Context) error {
 	courtNo := fmt.Sprintf("%s-%d", req.Campus, time.Now().UnixNano())
 	// 创建场地记录
 	court := &database.CourtRecord{
-		ID:      utils.UUID(),
 		Campus:  string(req.Campus),
 		Date:    req.Date.Time,
 		Time:    req.Time,
@@ -49,7 +47,7 @@ func (s *ExCourtServer) UploadCourt(ctx echo.Context) error {
 	}
 
 	// 保存到数据库
-	if err := database.DB.Create(court).Error; err != nil {
+	if err := database.CreateCourtRecord(court); err != nil {
 		return InnerError.WrapErr(err)
 	}
 
@@ -76,7 +74,6 @@ func (s *ExCourtServer) ExchangeCourt(ctx echo.Context) error {
 	studentID := ctx.Get(CtxKeyID).(string)
 
 	err := database.CreateExCourt(database.CourtExchangeRequest{
-		ID:          utils.UUID(),
 		FromStuID:   studentID,
 		ExCourtID:   req.ExCourtId,
 		FromCourtID: req.CourtId,
@@ -256,5 +253,39 @@ func (s *ExCourtServer) ListCourtOfferRequest(ctx echo.Context) error {
 				UpdatedAt:     item.UpdatedAt,
 			}
 		}),
+	})
+}
+
+func (s *ExCourtServer) RespondCourtOffer(ctx echo.Context) error {
+	w := ApiWrap(ctx)
+
+	// 解析请求数据
+	var req RespondCourtOfferReq
+	if err := ctx.Bind(&req); err != nil {
+		return BadRequest.WrapErr(err)
+	}
+
+	// 参数校验
+	if req.OfferRequestId == "" {
+		return ErrMissingFields
+	}
+
+	// 根据 accept 参数决定接受或拒绝请求
+	var err error
+	if req.Accept {
+		err = database.AcceptCourtOffer(req.OfferRequestId)
+	} else {
+		err = database.RejectCourtOffer(req.OfferRequestId)
+	}
+
+	if err != nil {
+		if err, ok := err.(database.BizError); ok {
+			return BadRequest.WrapErr(err)
+		}
+		return InnerError.WrapErr(err)
+	}
+
+	return w.JSONOK(RespondCourtOfferResp{
+		Status: true,
 	})
 }

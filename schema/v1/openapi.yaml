@@ -226,6 +226,27 @@ paths:
                     properties:
                       Data:
                         $ref: "#/components/schemas/RespondExCourtRequestResp"
+  /RespondCourtOffer:
+    post:
+      operationId: RespondCourtOffer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RespondCourtOfferReq"
+      responses:
+        "200":
+          description: 处理赠送场地请求成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/RespondCourtOfferResp"
 
 components:
   schemas:
@@ -592,3 +613,23 @@ components:
       required:
         - total
         - requests
+    RespondCourtOfferReq:
+      type: object
+      required:
+        - offer_request_id
+        - accept
+      properties:
+        offer_request_id:
+          type: string
+          description: "赠送请求ID"
+        accept:
+          type: boolean
+          description: "是否接受请求"
+    RespondCourtOfferResp:
+      type: object
+      properties:
+        status:
+          type: boolean
+          description: "处理状态"
+      required:
+        - status
