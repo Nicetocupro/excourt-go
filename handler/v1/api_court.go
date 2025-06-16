@@ -145,9 +145,10 @@ func (s *ExCourtServer) ListCourtRequest(ctx echo.Context) error {
 		FromSelf: req.FromSelf,
 	}
 	if req.Status != nil {
-		s := lo.Map(*req.Status, func(item ListCourtRequestReqStatus, _ int) database.CourtReqStatus {
-			return database.CourtReqStatus(item)
+		s := lo.Map(*req.Status, func(item ListCourtRequestReqStatus, _ int) string {
+			return string(item)
 		})
+		// TODO: validate req.Status
 		dbReq.Status = &s
 	}
 
@@ -205,5 +206,55 @@ func (s *ExCourtServer) RespondExCourtRequest(ctx echo.Context) error {
 
 	return w.JSONOK(RespondExCourtRequestResp{
 		Status: true,
+	})
+}
+
+func (s *ExCourtServer) ListCourtOfferRequest(ctx echo.Context) error {
+	w := ApiWrap(ctx)
+
+	// 解析请求数据
+	var req ListCourtOfferRequestReq
+	if err := ctx.Bind(&req); err != nil {
+		return BadRequest.WrapErr(err)
+	}
+
+	// 从JWT中获取学生ID
+	studentID := ctx.Get(CtxKeyID).(string)
+
+	dbReq := database.ListCourtOfferRequestReq{
+		Pagination: database.Pagination{
+			Number: req.PageNumber,
+			Size:   req.PageSize,
+		},
+		StuID:    studentID,
+		FromSelf: req.FromSelf,
+	}
+	if req.Status != nil {
+		s := lo.Map(*req.Status, func(item ListCourtOfferRequestReqStatus, _ int) string {
+			return string(item)
+		})
+		dbReq.Status = &s
+	}
+
+	// 查询赠送请求列表
+	requests, total, err := database.ListCourtOfferRequest(dbReq)
+	if err != nil {
+		if err, ok := err.(database.BizError); ok {
+			return BadRequest.WrapErr(err)
+		}
+		return InnerError.WrapErr(err)
+	}
+
+	return w.JSONOK(ListCourtOfferRequestResp{
+		Total: int(total),
+		Requests: lo.Map(requests, func(item database.CourtOfferRequest, _ int) CourtOfferRequestItem {
+			return CourtOfferRequestItem{
+				Id:            item.ID,
+				InitiatorId:   item.InitiatorID,
+				TargetCourtId: item.TargetCourtID,
+				Status:        CourtOfferRequestItemStatus(item.Status),
+				UpdatedAt:     item.UpdatedAt,
+			}
+		}),
 	})
 }

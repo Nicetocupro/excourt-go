@@ -163,6 +163,27 @@ paths:
                     properties:
                       Data:
                         $ref: "#/components/schemas/ListCourtRequestResp"
+  /ListCourtOfferRequest:
+    post:
+      operationId: ListCourtOfferRequest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListCourtOfferRequestReq"
+      responses:
+        "200":
+          description: 获取场地赠送请求列表成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/ListCourtOfferRequestResp"
   /GetSendCourt:
     post:
       operationId: GetSendCourt
@@ -506,3 +527,68 @@ components:
           description: "处理状态"
       required:
         - status
+    CourtOfferRequestItem:
+      type: object
+      properties:
+        id:
+          type: string
+          description: "请求ID"
+        initiator_id:
+          type: string
+          description: "发起请求的学生ID"
+        target_court_id:
+          type: string
+          description: "目标场地ID"
+        status:
+          type: string
+          description: "请求状态"
+          enum: ["pending", "accepted", "rejected"]
+        updated_at:
+          type: string
+          format: date-time
+          description: "更新时间"
+      required:
+        - id
+        - initiator_id
+        - target_court_id
+        - status
+        - updated_at
+    ListCourtOfferRequestReq:
+      type: object
+      required:
+        - page_number
+        - page_size
+        - from_self
+      properties:
+        page_number:
+          type: integer
+          minimum: 1
+          description: "页码"
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 50
+          description: "每页记录数"
+        from_self:
+          type: boolean
+          description: "是否只查看自己发起的请求"
+        status:
+          description: 用于查询不同状态
+          type: array
+          items:
+            type: string
+            enum: ["pending", "accepted", "rejected"]
+
+    ListCourtOfferRequestResp:
+      type: object
+      properties:
+        total:
+          type: integer
+          description: "总记录数"
+        requests:
+          type: array
+          items:
+            $ref: "#/components/schemas/CourtOfferRequestItem"
+      required:
+        - total
+        - requests

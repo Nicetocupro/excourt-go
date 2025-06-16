@@ -5,7 +5,6 @@ import (
 	"excourt/utils"
 	"time"
 
-	"github.com/samber/lo"
 	"gorm.io/gorm"
 )
 
@@ -40,7 +39,7 @@ type CourtRecord struct {
 }
 
 // 拼场请求
-type CourtOfferReq struct {
+type CourtOfferRequest struct {
 	Model
 	ID            string `gorm:"primaryKey;size:50"`
 	InitiatorID   string `gorm:"size:10;not null"`
@@ -60,7 +59,7 @@ type CourtExchangeRequest struct {
 	ExCourt     CourtRecord `gorm:"-"`
 }
 
-func CreateCourtOfferReq(req CourtOfferReq) error {
+func CreateCourtOfferReq(req CourtOfferRequest) error {
 	req.ID = utils.UUID()
 	return DB.Create(&req).Error
 }
@@ -106,8 +105,8 @@ func ListCourtRecords(req ListCourtRecordsReq) ([]CourtRecord, int64, error) {
 type ListExCourtRequestReq struct {
 	Pagination Pagination
 	StuID      string
-	FromSelf   bool              // 是否是自己发起的
-	Status     *[]CourtReqStatus // IN状态
+	FromSelf   bool      // 是否是自己发起的
+	Status     *[]string // IN状态
 }
 
 func ListExCourtRequest(dbReq ListExCourtRequestReq) ([]CourtExchangeRequest, int64, error) {
@@ -116,10 +115,7 @@ func ListExCourtRequest(dbReq ListExCourtRequestReq) ([]CourtExchangeRequest, in
 	fn := func(tx *gorm.DB) error {
 		query := tx
 		if dbReq.Status != nil {
-			query = query.Where("status IN ?", lo.Map(*dbReq.Status,
-				func(item CourtReqStatus, _ int) string {
-					return string(item)
-				}))
+			query = query.Where("status IN ?", *dbReq.Status)
 		}
 		if dbReq.FromSelf { // 来自自己的请求
 			query = query.Where("from_stu_id = ?", dbReq.StuID)
@@ -310,4 +306,46 @@ func GrabForSendCourt(courtID, newOwner string) error {
 	}
 
 	return DB.Transaction(fn)
+}
+
+type ListCourtOfferRequestReq struct {
+	Pagination Pagination
+	StuID      string
+	FromSelf   bool      // 是否是自己发起的
+	Status     *[]string // IN状态
+}
+
+func ListCourtOfferRequest(dbReq ListCourtOfferRequestReq) ([]CourtOfferRequest, int64, error) {
+	var total int64
+	var reqs []CourtOfferRequest
+	fn := func(tx *gorm.DB) error {
+		query := tx
+		if dbReq.Status != nil {
+			query = query.Where("status IN (?)", dbReq.Status)
+		}
+		if dbReq.FromSelf { // 来自自己的请求
+			query = query.Where("initiator_id = ?", dbReq.StuID)
+		} else { // 到达自己的请求
+			query = query.Model(&CourtOfferRequest{}).
+				Joins("JOIN court_record ON court_record.id = court_offer_request.target_court_id").
+				Where("court_record.owner_id = ?", dbReq.StuID)
+		}
+		query = query.Session(&gorm.Session{})
+		// 查询总数
+		if err := query.Model(&CourtOfferRequest{}).
+			Count(&total).Error; err != nil {
+			return err
+		}
+		// 查询列表
+		if err := query.
+			Order("updated_time DESC").
+			Offset(dbReq.Pagination.Offset()).
+			Limit(dbReq.Pagination.Limit()).
+			Find(&reqs).Error; err != nil {
+			return err
+		}
+		return nil
+	}
+	e := DB.Transaction(fn)
+	return reqs, total, e
 }
