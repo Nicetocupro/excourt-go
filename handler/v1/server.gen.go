@@ -17,14 +17,23 @@ type ServerInterface interface {
 	// (POST /CreateChat)
 	CreateChat(ctx echo.Context) error
 
+	// (POST /CreateLostAndFound)
+	CreateLostAndFound(ctx echo.Context) error
+
 	// (DELETE /DeleteChat)
 	DeleteChat(ctx echo.Context, params DeleteChatParams) error
 
-	// (GET /GetChatMessages)
-	Ping(ctx echo.Context) error
+	// (DELETE /DeleteLostAndFound)
+	DeleteLostAndFound(ctx echo.Context) error
 
 	// (POST /GetChatMessages)
 	GetChatMessages(ctx echo.Context) error
+
+	// (GET /GetLostAndFound)
+	GetLostAndFound(ctx echo.Context) error
+
+	// (GET /GetLostAndFoundByOwnerId)
+	GetLostAndFoundByOwnerId(ctx echo.Context) error
 
 	// (POST /GetStudentCourts)
 	GetStudentCourts(ctx echo.Context) error
@@ -37,6 +46,9 @@ type ServerInterface interface {
 
 	// (POST /SendMessage)
 	SendMessage(ctx echo.Context) error
+
+	// (PUT /UpdateLostAndFound)
+	UpdateLostAndFound(ctx echo.Context) error
 
 	// (PUT /UpdateStudentProfile)
 	UpdateStudentProfile(ctx echo.Context) error
@@ -53,6 +65,15 @@ func (w *ServerInterfaceWrapper) CreateChat(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.CreateChat(ctx)
+	return err
+}
+
+// CreateLostAndFound converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateLostAndFound(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateLostAndFound(ctx)
 	return err
 }
 
@@ -74,12 +95,12 @@ func (w *ServerInterfaceWrapper) DeleteChat(ctx echo.Context) error {
 	return err
 }
 
-// Ping converts echo context to params.
-func (w *ServerInterfaceWrapper) Ping(ctx echo.Context) error {
+// DeleteLostAndFound converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteLostAndFound(ctx echo.Context) error {
 	var err error
 
 	// Invoke the callback with all the unmarshaled arguments
-	err = w.Handler.Ping(ctx)
+	err = w.Handler.DeleteLostAndFound(ctx)
 	return err
 }
 
@@ -89,6 +110,24 @@ func (w *ServerInterfaceWrapper) GetChatMessages(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.GetChatMessages(ctx)
+	return err
+}
+
+// GetLostAndFound converts echo context to params.
+func (w *ServerInterfaceWrapper) GetLostAndFound(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetLostAndFound(ctx)
+	return err
+}
+
+// GetLostAndFoundByOwnerId converts echo context to params.
+func (w *ServerInterfaceWrapper) GetLostAndFoundByOwnerId(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetLostAndFoundByOwnerId(ctx)
 	return err
 }
 
@@ -125,6 +164,15 @@ func (w *ServerInterfaceWrapper) SendMessage(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.SendMessage(ctx)
+	return err
+}
+
+// UpdateLostAndFound converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateLostAndFound(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateLostAndFound(ctx)
 	return err
 }
 
@@ -166,13 +214,17 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	}
 
 	router.POST(baseURL+"/CreateChat", wrapper.CreateChat)
+	router.POST(baseURL+"/CreateLostAndFound", wrapper.CreateLostAndFound)
 	router.DELETE(baseURL+"/DeleteChat", wrapper.DeleteChat)
-	router.GET(baseURL+"/GetChatMessages", wrapper.Ping)
+	router.DELETE(baseURL+"/DeleteLostAndFound", wrapper.DeleteLostAndFound)
 	router.POST(baseURL+"/GetChatMessages", wrapper.GetChatMessages)
+	router.GET(baseURL+"/GetLostAndFound", wrapper.GetLostAndFound)
+	router.GET(baseURL+"/GetLostAndFoundByOwnerId", wrapper.GetLostAndFoundByOwnerId)
 	router.POST(baseURL+"/GetStudentCourts", wrapper.GetStudentCourts)
 	router.POST(baseURL+"/LoginStudent", wrapper.LoginStudent)
 	router.POST(baseURL+"/RegisterStudent", wrapper.RegisterStudent)
 	router.POST(baseURL+"/SendMessage", wrapper.SendMessage)
+	router.PUT(baseURL+"/UpdateLostAndFound", wrapper.UpdateLostAndFound)
 	router.PUT(baseURL+"/UpdateStudentProfile", wrapper.UpdateStudentProfile)
 
 }

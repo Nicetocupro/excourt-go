@@ -80,6 +80,30 @@ type CreateChatResp struct {
 	Status bool `json:"status"`
 }
 
+// CreateLostAndFoundReq defines model for CreateLostAndFoundReq.
+type CreateLostAndFoundReq struct {
+	// ContactInfo 联系方式
+	ContactInfo string `json:"contact_info"`
+
+	// Description 失物招领描述
+	Description string `json:"description"`
+
+	// Image 图片名
+	Image string `json:"image"`
+
+	// OwnerId 失物招领者学号
+	OwnerId string `json:"owner_id"`
+
+	// Title 失物招领标题
+	Title string `json:"title"`
+}
+
+// CreateLostAndFoundResp defines model for CreateLostAndFoundResp.
+type CreateLostAndFoundResp struct {
+	// Status 失物招领创建状态
+	Status bool `json:"status"`
+}
+
 // DeleteChatReq defines model for DeleteChatReq.
 type DeleteChatReq struct {
 	// ChatId 聊天ID
@@ -89,6 +113,21 @@ type DeleteChatReq struct {
 // DeleteChatResp defines model for DeleteChatResp.
 type DeleteChatResp struct {
 	// Status 聊天删除状态
+	Status bool `json:"status"`
+}
+
+// DeleteLostAndFoundReq defines model for DeleteLostAndFoundReq.
+type DeleteLostAndFoundReq struct {
+	// LostAndFoundId 失物招领ID
+	LostAndFoundId string `json:"lost_and_found_id"`
+
+	// OwnerId 所有者学号
+	OwnerId string `json:"owner_id"`
+}
+
+// DeleteLostAndFoundResp defines model for DeleteLostAndFoundResp.
+type DeleteLostAndFoundResp struct {
+	// Status 失物招领删除状态
 	Status bool `json:"status"`
 }
 
@@ -112,6 +151,43 @@ type GetChatMessagesResp struct {
 	Total int `json:"total"`
 }
 
+// GetLostAndFoundByOwnerIdReq defines model for GetLostAndFoundByOwnerIdReq.
+type GetLostAndFoundByOwnerIdReq struct {
+	// OwnerId 所有者学号
+	OwnerId string `json:"owner_id"`
+
+	// PageNumber 页码
+	PageNumber int `json:"page_number"`
+
+	// PageSize 每页记录数
+	PageSize int `json:"page_size"`
+}
+
+// GetLostAndFoundByOwnerIdResp defines model for GetLostAndFoundByOwnerIdResp.
+type GetLostAndFoundByOwnerIdResp struct {
+	Items []LostAndFoundItem `json:"items"`
+
+	// Total 总记录数
+	Total int `json:"total"`
+}
+
+// GetLostAndFoundReq defines model for GetLostAndFoundReq.
+type GetLostAndFoundReq struct {
+	// PageNumber 页码
+	PageNumber int `json:"page_number"`
+
+	// PageSize 每页记录数
+	PageSize int `json:"page_size"`
+}
+
+// GetLostAndFoundResp defines model for GetLostAndFoundResp.
+type GetLostAndFoundResp struct {
+	Items []LostAndFoundItem `json:"items"`
+
+	// Total 总记录数
+	Total int `json:"total"`
+}
+
 // GetStudentCourtsReq defines model for GetStudentCourtsReq.
 type GetStudentCourtsReq struct {
 	// PageNumber 页码
@@ -127,6 +203,30 @@ type GetStudentCourtsResp struct {
 
 	// Total 总记录数
 	Total int `json:"total"`
+}
+
+// LostAndFoundItem defines model for LostAndFoundItem.
+type LostAndFoundItem struct {
+	// ContactInfo 联系方式
+	ContactInfo string `json:"contact_info"`
+
+	// CreatedAt 创建时间
+	CreatedAt time.Time `json:"created_at"`
+
+	// Description 失物招领描述
+	Description string `json:"description"`
+
+	// Id 失物招领ID
+	Id string `json:"id"`
+
+	// Image 图片名
+	Image string `json:"image"`
+
+	// OwnerId 所有者学号
+	OwnerId string `json:"owner_id"`
+
+	// Title 失物招领标题
+	Title string `json:"title"`
 }
 
 // SendMessageReq defines model for SendMessageReq.
@@ -188,6 +288,33 @@ type StudentRegisterResp struct {
 	Status bool `json:"status"`
 }
 
+// UpdateLostAndFoundReq defines model for UpdateLostAndFoundReq.
+type UpdateLostAndFoundReq struct {
+	// ContactInfo 联系方式
+	ContactInfo *string `json:"contact_info,omitempty"`
+
+	// Description 失物招领描述
+	Description *string `json:"description,omitempty"`
+
+	// Image 图片名
+	Image *string `json:"image,omitempty"`
+
+	// LostAndFoundId 失物招领ID
+	LostAndFoundId string `json:"lost_and_found_id"`
+
+	// OwnerId 所有者学号
+	OwnerId string `json:"owner_id"`
+
+	// Title 失物招领标题
+	Title *string `json:"title,omitempty"`
+}
+
+// UpdateLostAndFoundResp defines model for UpdateLostAndFoundResp.
+type UpdateLostAndFoundResp struct {
+	// Status 失物招领更新状态
+	Status bool `json:"status"`
+}
+
 // UpdateStudentProfileReq defines model for UpdateStudentProfileReq.
 type UpdateStudentProfileReq struct {
 	// Nickname 新的昵称
@@ -214,8 +341,20 @@ type DeleteChatParams struct {
 // CreateChatJSONRequestBody defines body for CreateChat for application/json ContentType.
 type CreateChatJSONRequestBody = CreateChatReq
 
+// CreateLostAndFoundJSONRequestBody defines body for CreateLostAndFound for application/json ContentType.
+type CreateLostAndFoundJSONRequestBody = CreateLostAndFoundReq
+
+// DeleteLostAndFoundJSONRequestBody defines body for DeleteLostAndFound for application/json ContentType.
+type DeleteLostAndFoundJSONRequestBody = DeleteLostAndFoundReq
+
 // GetChatMessagesJSONRequestBody defines body for GetChatMessages for application/json ContentType.
 type GetChatMessagesJSONRequestBody = GetChatMessagesReq
+
+// GetLostAndFoundJSONRequestBody defines body for GetLostAndFound for application/json ContentType.
+type GetLostAndFoundJSONRequestBody = GetLostAndFoundReq
+
+// GetLostAndFoundByOwnerIdJSONRequestBody defines body for GetLostAndFoundByOwnerId for application/json ContentType.
+type GetLostAndFoundByOwnerIdJSONRequestBody = GetLostAndFoundByOwnerIdReq
 
 // GetStudentCourtsJSONRequestBody defines body for GetStudentCourts for application/json ContentType.
 type GetStudentCourtsJSONRequestBody = GetStudentCourtsReq
@@ -228,6 +367,9 @@ type RegisterStudentJSONRequestBody = StudentRegisterReq
 
 // SendMessageJSONRequestBody defines body for SendMessage for application/json ContentType.
 type SendMessageJSONRequestBody = SendMessageReq
+
+// UpdateLostAndFoundJSONRequestBody defines body for UpdateLostAndFound for application/json ContentType.
+type UpdateLostAndFoundJSONRequestBody = UpdateLostAndFoundReq
 
 // UpdateStudentProfileJSONRequestBody defines body for UpdateStudentProfile for application/json ContentType.
 type UpdateStudentProfileJSONRequestBody = UpdateStudentProfileReq
