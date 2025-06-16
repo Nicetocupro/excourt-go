@@ -68,15 +68,15 @@ paths:
                     properties:
                       Data:
                         $ref: "#/components/schemas/UpdateStudentProfileResp"
-  /ListOwnedCourts:
+  /ListCourts:
     post:
-      operationId: ListOwnedCourts
+      operationId: ListCourts
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ListOwnedCourtsReq"
+              $ref: "#/components/schemas/ListCourtsReq"
       responses:
         "200":
           description: 获取拥有的场地列表成功
@@ -88,7 +88,7 @@ paths:
                   - type: object
                     properties:
                       Data:
-                        $ref: "#/components/schemas/ListOwnedCourtsResp"
+                        $ref: "#/components/schemas/ListCourtsResp"
   /Ping:
     get:
       operationId: Ping
@@ -341,7 +341,7 @@ components:
           description: "获取状态"
       required:
         - status
-    ListOwnedCourtsReq:
+    ListCourtsReq:
       type: object
       required:
         - page_number
@@ -361,7 +361,7 @@ components:
         all_student:
           type: boolean
           description: "是否获取所有学生的记录,如果是否,那么获取当前学生"
-    ListOwnedCourtsResp:
+    ListCourtsResp:
       type: object
       properties:
         total:

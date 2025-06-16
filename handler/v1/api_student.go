@@ -172,10 +172,10 @@ func (s *ExCourtServer) LoginStudent(ctx echo.Context) error {
 	})
 }
 
-func (s *ExCourtServer) ListOwnedCourts(ctx echo.Context) error {
+func (s *ExCourtServer) ListCourts(ctx echo.Context) error {
 	w := ApiWrap(ctx)
 	// 获取并校验请求参数
-	var req ListOwnedCourtsReq
+	var req ListCourtsReq
 	if err := ctx.Bind(&req); err != nil {
 		return BadRequest.WrapErr(err)
 	}
@@ -210,7 +210,7 @@ func (s *ExCourtServer) ListOwnedCourts(ctx echo.Context) error {
 	}
 
 	// 构造响应
-	response := ListOwnedCourtsResp{
+	response := ListCourtsResp{
 		Total: int(total),
 	}
 

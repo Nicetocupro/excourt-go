@@ -80,8 +80,8 @@ type GetSendCourtResp struct {
 	Status bool `json:"status"`
 }
 
-// ListOwnedCourtsReq defines model for ListOwnedCourtsReq.
-type ListOwnedCourtsReq struct {
+// ListCourtsReq defines model for ListCourtsReq.
+type ListCourtsReq struct {
 	// AllStudent 是否获取所有学生的记录,如果是否,那么获取当前学生
 	AllStudent bool `json:"all_student"`
 
@@ -92,8 +92,8 @@ type ListOwnedCourtsReq struct {
 	PageSize int `json:"page_size"`
 }
 
-// ListOwnedCourtsResp defines model for ListOwnedCourtsResp.
-type ListOwnedCourtsResp struct {
+// ListCourtsResp defines model for ListCourtsResp.
+type ListCourtsResp struct {
 	Courts []CourtsRecordItem `json:"courts"`
 
 	// Total 总记录数
@@ -186,8 +186,8 @@ type ExchangeCourtJSONRequestBody = ExchangeCourtReq
 // GetSendCourtJSONRequestBody defines body for GetSendCourt for application/json ContentType.
 type GetSendCourtJSONRequestBody = GetSendCourtReq
 
-// ListOwnedCourtsJSONRequestBody defines body for ListOwnedCourts for application/json ContentType.
-type ListOwnedCourtsJSONRequestBody = ListOwnedCourtsReq
+// ListCourtsJSONRequestBody defines body for ListCourts for application/json ContentType.
+type ListCourtsJSONRequestBody = ListCourtsReq
 
 // LoginStudentJSONRequestBody defines body for LoginStudent for application/json ContentType.
 type LoginStudentJSONRequestBody = StudentLoginReq
