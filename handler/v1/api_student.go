@@ -6,6 +6,8 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/labstack/echo/v4"
+	openapi_types "github.com/oapi-codegen/runtime/types"
+	"github.com/samber/lo"
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
 
@@ -168,4 +170,60 @@ func (s *ExCourtServer) LoginStudent(ctx echo.Context) error {
 	return w.JSONOK(StudentLoginResp{
 		AccessToken: tokenString,
 	})
+}
+
+func (s *ExCourtServer) GetStudentCourts(ctx echo.Context) error {
+	if s == nil {
+		return InnerError.WrapErr(errors.New("server is nil"))
+	}
+	w := ApiWrap(ctx)
+
+	// 获取并校验请求参数
+	var req GetStudentCourtsReq
+	if err := ctx.Bind(&req); err != nil {
+		return BadRequest.WrapErr(err)
+	}
+
+	// 校验分页参数
+	if req.PageNumber < 1 || req.PageNumber > 100 {
+		return BadRequest.WrapErr(errors.New("invalid page_number"))
+	}
+	if req.PageSize < 1 || req.PageSize > 50 {
+		return BadRequest.WrapErr(errors.New("invalid page_size"))
+	}
+
+	// 从JWT中获取学生ID, use Ctx key
+	studentID := ctx.Get(CtxKeyID).(string)
+
+	// 创建分页对象
+	pagination := database.Pagination{
+		Number: req.PageNumber,
+		Size:   req.PageSize,
+	}
+
+	// 查询学生拥有的场地列表
+	courts, total, err := database.FetchOwnedCourts(studentID, pagination)
+	if err != nil {
+		return InnerError.WrapErr(err)
+	}
+
+	// 构造响应
+	response := GetStudentCourtsResp{
+		Total:  int(total),
+		Courts: make([]CourtsRespItem, len(courts)),
+	}
+
+	// 填充场地信息
+	response.Courts = lo.Map(courts, func(court database.Court, _ int) CourtsRespItem {
+		return CourtsRespItem{
+			Id:        court.ID,
+			Campus:    CourtsRespItemCampus(court.Campus),
+			Date:      openapi_types.Date{Time: court.Date},
+			Time:      court.Time,
+			CourtNo:   court.No,
+			QrCodeUrl: court.QRCodeURL,
+		}
+	})
+
+	return w.JSONOK(response)
 }

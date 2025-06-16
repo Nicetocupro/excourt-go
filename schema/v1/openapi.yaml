@@ -68,6 +68,27 @@ paths:
                     properties:
                       Data:
                         $ref: "#/components/schemas/UpdateStudentProfileResp"
+  /GetStudentCourts:
+    post:
+      operationId: GetStudentCourts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GetStudentCourtsReq"
+      responses:
+        "200":
+          description: 获取学生场地列表成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/GetStudentCourtsResp"
   /Ping:
     get:
       operationId: Ping
@@ -161,3 +182,62 @@ components:
           description: "更新状态"
       required:
         - status
+    CourtsRespItem:
+      type: object
+      properties:
+        id:
+          type: string
+          description: "场地ID"
+        campus:
+          type: string
+          description: "校区"
+          enum: ["JiaDing", "SiPing", "Huxi", "HuBei"]
+        date:
+          type: string
+          format: date
+          description: "日期"
+        time:
+          type: integer
+          description: "时间段（0-12）"
+        court_no:
+          type: string
+          description: "场地号"
+        qr_code_url:
+          type: string
+          description: "场地码URL"
+      required:
+        - id
+        - campus
+        - date
+        - time
+        - court_no
+        - qr_code_url
+    GetStudentCourtsResp:
+      type: object
+      properties:
+        total:
+          type: integer
+          description: "总记录数"
+        courts:
+          type: array
+          items:
+            $ref: "#/components/schemas/CourtsRespItem"
+      required:
+        - total
+        - courts
+    GetStudentCourtsReq:
+      type: object
+      required:
+        - page_number
+        - page_size
+      properties:
+        page_number:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: "页码"
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 50
+          description: "每页记录数"

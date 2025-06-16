@@ -15,3 +15,19 @@ type Court struct {
 	OwnerID   string    `gorm:"not null"`
 	QRCodeURL string    `gorm:"size:255"` // 场地码的URL
 }
+
+func FetchOwnedCourts(studentID string, pagination Pagination) ([]Court, int64, error) {
+	// 查询学生拥有的场地总数
+	var total int64
+	if err := DB.Model(&Court{}).Where("owner_id = ? AND state = ?", studentID, "owned").Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+	// 查询学生拥有的场地列表
+	var courts []Court
+	if err := DB.Where("owner_id = ? AND state = ?", studentID, "owned").
+		Offset(pagination.Offset()).
+		Limit(pagination.Limit()).Find(&courts).Error; err != nil {
+		return nil, 0, err
+	}
+	return courts, total, nil
+}

@@ -10,6 +10,9 @@ import (
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
 
+	// (POST /GetStudentCourts)
+	GetStudentCourts(ctx echo.Context) error
+
 	// (POST /LoginStudent)
 	LoginStudent(ctx echo.Context) error
 
@@ -26,6 +29,15 @@ type ServerInterface interface {
 // ServerInterfaceWrapper converts echo contexts to parameters.
 type ServerInterfaceWrapper struct {
 	Handler ServerInterface
+}
+
+// GetStudentCourts converts echo context to params.
+func (w *ServerInterfaceWrapper) GetStudentCourts(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetStudentCourts(ctx)
+	return err
 }
 
 // LoginStudent converts echo context to params.
@@ -92,6 +104,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 		Handler: si,
 	}
 
+	router.POST(baseURL+"/GetStudentCourts", wrapper.GetStudentCourts)
 	router.POST(baseURL+"/LoginStudent", wrapper.LoginStudent)
 	router.GET(baseURL+"/Ping", wrapper.Ping)
 	router.POST(baseURL+"/RegisterStudent", wrapper.RegisterStudent)
