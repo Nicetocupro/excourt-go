@@ -53,6 +53,9 @@ type ServerInterface interface {
 	// (POST /LoginStudent)
 	LoginStudent(ctx echo.Context) error
 
+	// (GET /Ping)
+	Ping(ctx echo.Context) error
+
 	// (POST /RegisterStudent)
 	RegisterStudent(ctx echo.Context) error
 
@@ -206,6 +209,15 @@ func (w *ServerInterfaceWrapper) LoginStudent(ctx echo.Context) error {
 	return err
 }
 
+// Ping converts echo context to params.
+func (w *ServerInterfaceWrapper) Ping(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.Ping(ctx)
+	return err
+}
+
 // RegisterStudent converts echo context to params.
 func (w *ServerInterfaceWrapper) RegisterStudent(ctx echo.Context) error {
 	var err error
@@ -310,6 +322,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.POST(baseURL+"/ListCourtRequest", wrapper.ListCourtRequest)
 	router.POST(baseURL+"/ListCourts", wrapper.ListCourts)
 	router.POST(baseURL+"/LoginStudent", wrapper.LoginStudent)
+	router.GET(baseURL+"/Ping", wrapper.Ping)
 	router.POST(baseURL+"/RegisterStudent", wrapper.RegisterStudent)
 	router.POST(baseURL+"/RespondCourtOffer", wrapper.RespondCourtOffer)
 	router.POST(baseURL+"/RespondExCourtRequest", wrapper.RespondExCourtRequest)

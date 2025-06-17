@@ -278,8 +278,8 @@ paths:
                     properties:
                       Data:
                         $ref: "#/components/schemas/GetLostAndFoundByOwnerIdResp"
-        
-  get:
+  /Ping:
+    get:
       operationId: Ping
       responses:
         "200":
