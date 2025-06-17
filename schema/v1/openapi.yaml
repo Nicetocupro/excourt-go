@@ -48,7 +48,7 @@ paths:
                       Data:
                         $ref: "#/components/schemas/StudentLoginResp"
   /UpdateStudentProfile:
-    put:
+    post:
       operationId: UpdateStudentProfile
       requestBody:
         required: true
@@ -89,6 +89,216 @@ paths:
                     properties:
                       Data:
                         $ref: "#/components/schemas/ListCourtsResp"
+  /CreateChat:
+    post:
+      operationId: CreateChat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateChatReq"
+      responses:
+        "200":
+          description: 创建聊天成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/CreateChatResp"
+  /DeleteChat:
+    post:
+      operationId: DeleteChat
+      parameters:
+        - name: chat_id
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/DeleteChatReq"
+      responses:
+        "200":
+          description: 删除聊天成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/DeleteChatResp"
+  /SendMessage:
+    post:
+      operationId: SendMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageReq"
+      responses:
+        "200":
+          description: 发送消息成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/SendMessageResp"
+  /GetChatList:
+    post:
+      operationId: GetChatList
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GetChatListReq"
+      responses:
+        "200":
+          description: 获取聊天列表成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/GetChatListResp"
+  /GetChatMessages:
+    post:
+      operationId: GetChatMessages
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GetChatMessagesReq"
+      responses:
+        "200":
+          description: 获取聊天消息成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/GetChatMessagesResp"
+  /CreateLostAndFound:
+    post:
+      operationId: CreateLostAndFound
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLostAndFoundReq"
+      responses:
+        "200":
+          description: 创建失物招领成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/CreateLostAndFoundResp"
+  /DeleteLostAndFound:
+    post:
+      operationId: DeleteLostAndFound
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeleteLostAndFoundReq"
+      responses:
+        "200":
+          description: 删除失物招领成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/DeleteLostAndFoundResp"
+  /UpdateLostAndFound:
+    post:
+      operationId: UpdateLostAndFound
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateLostAndFoundReq"
+      responses:
+        "200":
+          description: 更新失物招领成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/UpdateLostAndFoundResp"
+  /GetLostAndFound:
+    post:
+      operationId: GetLostAndFound
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GetLostAndFoundReq"
+      responses:
+        "200":
+          description: 获取失物招领列表成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/GetLostAndFoundResp"
+  /GetLostAndFoundByOwnerId:
+    post:
+      operationId: GetLostAndFoundByOwnerId
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GetLostAndFoundByOwnerIdReq"
+      responses:
+        "200":
+          description: 获取失物招领详情成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/GetLostAndFoundByOwnerIdResp"
   /Ping:
     get:
       operationId: Ping
@@ -633,3 +843,358 @@ components:
           description: "处理状态"
       required:
         - status
+    CreateChatReq:
+      type: object
+      properties:
+        chatter1_id:
+          type: string
+          description: "学生学号"
+        chatter2_id:
+          type: string
+          description: "好友学号"
+      required:
+        - chatter1_id
+        - chatter2_id
+    CreateChatResp:
+      type: object
+      properties:
+        status:
+          type: boolean
+          description: "聊天创建状态"
+      required:
+        - status
+    DeleteChatReq:
+      type: object
+      properties:
+        chat_id:
+          type: string
+          description: "聊天ID"
+      required:
+        - chat_id
+    DeleteChatResp:
+      type: object
+      properties:
+        status:
+          type: boolean
+          description: "聊天删除状态"
+      required:
+        - status
+    SendMessageReq:
+      type: object
+      properties:
+        chat_id:
+          type: string
+          description: "聊天ID"
+        sender_id:
+          type: string
+          description: "发送者学号"
+        content:
+          type: string
+          description: "消息内容"
+        content_type:
+          type: integer
+          description: "消息类型（0: 文本, 1: 图片）"
+      required:
+        - chat_id
+        - sender_id
+        - content
+        - content_type
+    SendMessageResp:
+      type: object
+      properties:
+        status:
+          type: boolean
+          description: "消息发送状态"
+      required:
+        - status
+    GetChatListReq:
+      type: object
+      properties:
+        chatter_id:
+          type: string
+          description: "聊天者学号"
+        page_number:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: "页码"
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 50
+          description: "每页记录数"
+      required:
+        - chatter_id
+        - page_number
+        - page_size
+    ChatItem:
+      type: object
+      properties:
+        chat_id:
+          type: string
+          description: "聊天ID"
+        chatter1_id:
+          type: string
+          description: "聊天者1学号"
+        chatter2_id:
+          type: string
+          description: "聊天者2学号"
+        timestamp:
+          type: string
+          format: date-time
+          description: "聊天时间戳"
+      required:
+        - chat_id
+        - chatter1_id
+        - chatter2_id
+        - timestamp
+    GetChatListResp:
+      type: object
+      properties:
+        total:
+          type: integer
+          description: "总聊天数"
+        chats:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatItem"
+      required:
+        - total
+        - chats
+    GetChatMessagesReq:
+      type: object
+      properties:
+        chat_id:
+          type: string
+          description: "聊天ID"
+        page_number:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: "页码"
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 50
+          description: "每页记录数"
+      required:
+        - chat_id
+        - page_number
+        - page_size
+    ChatMessageItem:
+      type: object
+      properties:
+        chat_id:
+          type: string
+          description: "聊天ID"
+        sender_id:
+          type: string
+          description: "发送者学号"
+        content:
+          type: string
+          description: "消息内容"
+        content_type:
+          type: integer
+          description: "消息类型（0: 文本, 1: 图片）"
+        timestamp:
+          type: string
+          format: date-time
+          description: "消息时间戳"
+      required:
+        - chat_id
+        - sender_id
+        - content
+        - content_type
+        - timestamp
+    GetChatMessagesResp:
+      type: object
+      properties:
+        total:
+          type: integer
+          description: "总消息数"
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatMessageItem"
+      required:
+        - total
+        - messages
+    CreateLostAndFoundReq:
+      type: object
+      properties:
+        owner_id:
+          type: string
+          description: "失物招领者学号"
+        title:
+          type: string
+          description: "失物招领标题"
+        description:
+          type: string
+          description: "失物招领描述"
+        contact_info:
+          type: string
+          description: "联系方式"
+        image:
+          type: string
+          description: "图片名"
+      required:
+        - owner_id
+        - title
+        - description
+        - contact_info
+        - image
+    CreateLostAndFoundResp:
+      type: object
+      properties:
+        status:
+          type: boolean
+          description: "失物招领创建状态"
+      required:
+        - status
+    DeleteLostAndFoundReq:
+      type: object
+      properties:
+        lost_and_found_id:
+          type: string
+          description: "失物招领ID"
+        owner_id:
+          type: string
+          description: "所有者学号"
+      required:
+        - lost_and_found_id
+        - owner_id
+    DeleteLostAndFoundResp:
+      type: object
+      properties:
+        status:
+          type: boolean
+          description: "失物招领删除状态"
+      required:
+        - status
+    UpdateLostAndFoundReq:
+      type: object
+      properties:
+        lost_and_found_id:
+          type: string
+          description: "失物招领ID"
+        owner_id:
+          type: string
+          description: "所有者学号"
+        title:
+          type: string
+          description: "失物招领标题"
+        description:
+          type: string
+          description: "失物招领描述"
+        contact_info:
+          type: string
+          description: "联系方式"
+        image:
+          type: string
+          description: "图片名"
+      required:
+        - lost_and_found_id
+        - owner_id
+    UpdateLostAndFoundResp:
+      type: object
+      properties:
+        status:
+          type: boolean
+          description: "失物招领更新状态"
+      required:
+        - status
+    GetLostAndFoundReq:
+      type: object
+      properties:
+        page_number:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: "页码"
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 50
+          description: "每页记录数"
+      required:
+        - page_number
+        - page_size
+    LostAndFoundItem:
+      type: object
+      properties:
+        id:
+          type: string
+          description: "失物招领ID"
+        owner_id:
+          type: string
+          description: "所有者学号"
+        title:
+          type: string
+          description: "失物招领标题"
+        description:
+          type: string
+          description: "失物招领描述"
+        contact_info:
+          type: string
+          description: "联系方式"
+        image:
+          type: string
+          description: "图片名"
+        created_at:
+          type: string
+          format: date-time
+          description: "创建时间"
+      required:
+        - id
+        - owner_id
+        - title
+        - description
+        - contact_info
+        - image
+        - created_at
+    GetLostAndFoundResp:
+      type: object
+      properties:
+        total:
+          type: integer
+          description: "总记录数"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/LostAndFoundItem"
+      required:
+        - total
+        - items
+    GetLostAndFoundByOwnerIdReq:
+      type: object
+      properties:
+        owner_id:
+          type: string
+          description: "所有者学号"
+        page_number:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: "页码"
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 50
+          description: "每页记录数"
+      required:
+        - page_number
+        - page_size
+        - owner_id
+    GetLostAndFoundByOwnerIdResp:
+      type: object
+      properties:
+        total:
+          type: integer
+          description: "总记录数"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/LostAndFoundItem"
+      required:
+        - total
+        - items

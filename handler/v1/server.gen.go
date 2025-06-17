@@ -4,14 +4,42 @@
 package v1
 
 import (
+	"fmt"
+	"net/http"
+
 	"github.com/labstack/echo/v4"
+	"github.com/oapi-codegen/runtime"
 )
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
 
+	// (POST /CreateChat)
+	CreateChat(ctx echo.Context) error
+
+	// (POST /CreateLostAndFound)
+	CreateLostAndFound(ctx echo.Context) error
+
+	// (POST /DeleteChat)
+	DeleteChat(ctx echo.Context, params DeleteChatParams) error
+
+	// (POST /DeleteLostAndFound)
+	DeleteLostAndFound(ctx echo.Context) error
+
 	// (POST /ExchangeCourt)
 	ExchangeCourt(ctx echo.Context) error
+
+	// (POST /GetChatList)
+	GetChatList(ctx echo.Context) error
+
+	// (POST /GetChatMessages)
+	GetChatMessages(ctx echo.Context) error
+
+	// (POST /GetLostAndFound)
+	GetLostAndFound(ctx echo.Context) error
+
+	// (POST /GetLostAndFoundByOwnerId)
+	GetLostAndFoundByOwnerId(ctx echo.Context) error
 
 	// (POST /GrabForSendCourt)
 	GrabForSendCourt(ctx echo.Context) error
@@ -40,7 +68,13 @@ type ServerInterface interface {
 	// (POST /RespondExCourtRequest)
 	RespondExCourtRequest(ctx echo.Context) error
 
-	// (PUT /UpdateStudentProfile)
+	// (POST /SendMessage)
+	SendMessage(ctx echo.Context) error
+
+	// (POST /UpdateLostAndFound)
+	UpdateLostAndFound(ctx echo.Context) error
+
+	// (POST /UpdateStudentProfile)
 	UpdateStudentProfile(ctx echo.Context) error
 
 	// (POST /UploadCourt)
@@ -52,12 +86,93 @@ type ServerInterfaceWrapper struct {
 	Handler ServerInterface
 }
 
+// CreateChat converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateChat(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateChat(ctx)
+	return err
+}
+
+// CreateLostAndFound converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateLostAndFound(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateLostAndFound(ctx)
+	return err
+}
+
+// DeleteChat converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteChat(ctx echo.Context) error {
+	var err error
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DeleteChatParams
+	// ------------- Required query parameter "chat_id" -------------
+
+	err = runtime.BindQueryParameter("form", true, true, "chat_id", ctx.QueryParams(), &params.ChatId)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter chat_id: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteChat(ctx, params)
+	return err
+}
+
+// DeleteLostAndFound converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteLostAndFound(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteLostAndFound(ctx)
+	return err
+}
+
 // ExchangeCourt converts echo context to params.
 func (w *ServerInterfaceWrapper) ExchangeCourt(ctx echo.Context) error {
 	var err error
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.ExchangeCourt(ctx)
+	return err
+}
+
+// GetChatList converts echo context to params.
+func (w *ServerInterfaceWrapper) GetChatList(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetChatList(ctx)
+	return err
+}
+
+// GetChatMessages converts echo context to params.
+func (w *ServerInterfaceWrapper) GetChatMessages(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetChatMessages(ctx)
+	return err
+}
+
+// GetLostAndFound converts echo context to params.
+func (w *ServerInterfaceWrapper) GetLostAndFound(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetLostAndFound(ctx)
+	return err
+}
+
+// GetLostAndFoundByOwnerId converts echo context to params.
+func (w *ServerInterfaceWrapper) GetLostAndFoundByOwnerId(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetLostAndFoundByOwnerId(ctx)
 	return err
 }
 
@@ -142,6 +257,24 @@ func (w *ServerInterfaceWrapper) RespondExCourtRequest(ctx echo.Context) error {
 	return err
 }
 
+// SendMessage converts echo context to params.
+func (w *ServerInterfaceWrapper) SendMessage(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.SendMessage(ctx)
+	return err
+}
+
+// UpdateLostAndFound converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateLostAndFound(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateLostAndFound(ctx)
+	return err
+}
+
 // UpdateStudentProfile converts echo context to params.
 func (w *ServerInterfaceWrapper) UpdateStudentProfile(ctx echo.Context) error {
 	var err error
@@ -188,7 +321,15 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 		Handler: si,
 	}
 
+	router.POST(baseURL+"/CreateChat", wrapper.CreateChat)
+	router.POST(baseURL+"/CreateLostAndFound", wrapper.CreateLostAndFound)
+	router.POST(baseURL+"/DeleteChat", wrapper.DeleteChat)
+	router.POST(baseURL+"/DeleteLostAndFound", wrapper.DeleteLostAndFound)
 	router.POST(baseURL+"/ExchangeCourt", wrapper.ExchangeCourt)
+	router.POST(baseURL+"/GetChatList", wrapper.GetChatList)
+	router.POST(baseURL+"/GetChatMessages", wrapper.GetChatMessages)
+	router.POST(baseURL+"/GetLostAndFound", wrapper.GetLostAndFound)
+	router.POST(baseURL+"/GetLostAndFoundByOwnerId", wrapper.GetLostAndFoundByOwnerId)
 	router.POST(baseURL+"/GrabForSendCourt", wrapper.GrabForSendCourt)
 	router.POST(baseURL+"/ListCourtOfferRequest", wrapper.ListCourtOfferRequest)
 	router.POST(baseURL+"/ListCourtRequest", wrapper.ListCourtRequest)
@@ -198,7 +339,9 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.POST(baseURL+"/RegisterStudent", wrapper.RegisterStudent)
 	router.POST(baseURL+"/RespondCourtOffer", wrapper.RespondCourtOffer)
 	router.POST(baseURL+"/RespondExCourtRequest", wrapper.RespondExCourtRequest)
-	router.PUT(baseURL+"/UpdateStudentProfile", wrapper.UpdateStudentProfile)
+	router.POST(baseURL+"/SendMessage", wrapper.SendMessage)
+	router.POST(baseURL+"/UpdateLostAndFound", wrapper.UpdateLostAndFound)
+	router.POST(baseURL+"/UpdateStudentProfile", wrapper.UpdateStudentProfile)
 	router.POST(baseURL+"/UploadCourt", wrapper.UploadCourt)
 
 }

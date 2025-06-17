@@ -19,7 +19,7 @@ func JWT(secret []byte) echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c echo.Context) error {
 			// 跳过不需要验证的路径
-			path := c.Path()
+			path := c.Request().URL.Path
 			for _, skipPath := range skipPaths {
 				if strings.HasSuffix(path, skipPath) {
 					return next(c)
