@@ -48,7 +48,7 @@ paths:
                       Data:
                         $ref: "#/components/schemas/StudentLoginResp"
   /UpdateStudentProfile:
-    put:
+    post:
       operationId: UpdateStudentProfile
       requestBody:
         required: true
@@ -195,7 +195,7 @@ paths:
                       Data:
                         $ref: "#/components/schemas/CreateLostAndFoundResp"
   /DeleteLostAndFound:
-    delete:
+    post:
       operationId: DeleteLostAndFound
       requestBody:
         required: true
@@ -216,7 +216,7 @@ paths:
                       Data:
                         $ref: "#/components/schemas/DeleteLostAndFoundResp"
   /UpdateLostAndFound:
-    put:
+    post:
       operationId: UpdateLostAndFound
       requestBody:
         required: true

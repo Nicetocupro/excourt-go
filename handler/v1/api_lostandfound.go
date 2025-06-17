@@ -92,13 +92,13 @@ func (s *ExCourtServer) GetLostAndFound(ctx echo.Context) error {
 	w := ApiWrap(ctx)
 
 	// 获取并校验请求参数
-	var req GetStudentCourtsReq
+	var req GetLostAndFoundReq
 	if err := ctx.Bind(&req); err != nil {
 		return BadRequest.WrapErr(err)
 	}
 
 	// 校验分页参数
-	if req.PageNumber < 1 || req.PageNumber > 100 {
+	if req.PageNumber < 1 {
 		return BadRequest.WrapErr(errors.New("invalid page_number"))
 	}
 	if req.PageSize < 1 || req.PageSize > 50 {
@@ -138,13 +138,10 @@ func (s *ExCourtServer) GetLostAndFound(ctx echo.Context) error {
 }
 
 func (s *ExCourtServer) GetLostAndFoundByOwnerId(ctx echo.Context) error {
-	if s == nil {
-		return InnerError.WrapErr(errors.New("server is nil"))
-	}
 	w := ApiWrap(ctx)
 
 	// 获取并校验请求参数
-	var req GetStudentCourtsReq
+	var req GetLostAndFoundByOwnerIdReq
 	if err := ctx.Bind(&req); err != nil {
 		return BadRequest.WrapErr(err)
 	}

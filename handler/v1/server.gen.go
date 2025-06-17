@@ -23,7 +23,7 @@ type ServerInterface interface {
 	// (DELETE /DeleteChat)
 	DeleteChat(ctx echo.Context, params DeleteChatParams) error
 
-	// (DELETE /DeleteLostAndFound)
+	// (POST /DeleteLostAndFound)
 	DeleteLostAndFound(ctx echo.Context) error
 
 	// (POST /ExchangeCourt)
@@ -65,10 +65,10 @@ type ServerInterface interface {
 	// (POST /SendMessage)
 	SendMessage(ctx echo.Context) error
 
-	// (PUT /UpdateLostAndFound)
+	// (POST /UpdateLostAndFound)
 	UpdateLostAndFound(ctx echo.Context) error
 
-	// (PUT /UpdateStudentProfile)
+	// (POST /UpdateStudentProfile)
 	UpdateStudentProfile(ctx echo.Context) error
 
 	// (POST /UploadCourt)
@@ -300,7 +300,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.POST(baseURL+"/CreateChat", wrapper.CreateChat)
 	router.POST(baseURL+"/CreateLostAndFound", wrapper.CreateLostAndFound)
 	router.DELETE(baseURL+"/DeleteChat", wrapper.DeleteChat)
-	router.DELETE(baseURL+"/DeleteLostAndFound", wrapper.DeleteLostAndFound)
+	router.POST(baseURL+"/DeleteLostAndFound", wrapper.DeleteLostAndFound)
 	router.POST(baseURL+"/ExchangeCourt", wrapper.ExchangeCourt)
 	router.POST(baseURL+"/GetChatMessages", wrapper.GetChatMessages)
 	router.GET(baseURL+"/GetLostAndFound", wrapper.GetLostAndFound)
@@ -314,8 +314,8 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.POST(baseURL+"/RespondCourtOffer", wrapper.RespondCourtOffer)
 	router.POST(baseURL+"/RespondExCourtRequest", wrapper.RespondExCourtRequest)
 	router.POST(baseURL+"/SendMessage", wrapper.SendMessage)
-	router.PUT(baseURL+"/UpdateLostAndFound", wrapper.UpdateLostAndFound)
-	router.PUT(baseURL+"/UpdateStudentProfile", wrapper.UpdateStudentProfile)
+	router.POST(baseURL+"/UpdateLostAndFound", wrapper.UpdateLostAndFound)
+	router.POST(baseURL+"/UpdateStudentProfile", wrapper.UpdateStudentProfile)
 	router.POST(baseURL+"/UploadCourt", wrapper.UploadCourt)
 
 }
