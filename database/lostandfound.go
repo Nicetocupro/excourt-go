@@ -1,7 +1,7 @@
 package database
 
 import (
-	"github.com/google/uuid"
+	"excourt/utils"
 )
 
 type LostAndFound struct {
@@ -16,7 +16,7 @@ type LostAndFound struct {
 
 func CreateLostAndFound(item *LostAndFound) error {
 	if item.Id == "" {
-		item.Id = uuid.NewString()
+		item.Id = utils.UUID()
 	}
 	result := DB.Create(item)
 	return result.Error

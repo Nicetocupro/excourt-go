@@ -152,6 +152,27 @@ paths:
                     properties:
                       Data:
                         $ref: "#/components/schemas/SendMessageResp"
+  /GetChatList:
+    post:
+      operationId: GetChatList
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GetChatListReq"
+      responses:
+        "200":
+          description: 获取聊天列表成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/GetChatListResp"
   /GetChatMessages:
     post:
       operationId: GetChatMessages
@@ -237,7 +258,7 @@ paths:
                       Data:
                         $ref: "#/components/schemas/UpdateLostAndFoundResp"
   /GetLostAndFound:
-    get:
+    post:
       operationId: GetLostAndFound
       requestBody:
         required: true
@@ -258,7 +279,7 @@ paths:
                       Data:
                         $ref: "#/components/schemas/GetLostAndFoundResp"
   /GetLostAndFoundByOwnerId:
-    get:
+    post:
       operationId: GetLostAndFoundByOwnerId
       requestBody:
         required: true
@@ -886,7 +907,7 @@ components:
           description: "消息发送状态"
       required:
         - status
-    GetChatMessagesReq:
+    GetChatListReq:
       type: object
       properties:
         chatter_id:
@@ -904,6 +925,60 @@ components:
           description: "每页记录数"
       required:
         - chatter_id
+        - page_number
+        - page_size
+    ChatItem:
+      type: object
+      properties:
+        chat_id:
+          type: string
+          description: "聊天ID"
+        chatter1_id:
+          type: string
+          description: "聊天者1学号"
+        chatter2_id:
+          type: string
+          description: "聊天者2学号"
+        timestamp:
+          type: string
+          format: date-time
+          description: "聊天时间戳"
+      required:
+        - chat_id
+        - chatter1_id
+        - chatter2_id
+        - timestamp
+    GetChatListResp:
+      type: object
+      properties:
+        total:
+          type: integer
+          description: "总聊天数"
+        chats:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatItem"
+      required:
+        - total
+        - chats
+    GetChatMessagesReq:
+      type: object
+      properties:
+        chat_id:
+          type: string
+          description: "聊天ID"
+        page_number:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: "页码"
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 50
+          description: "每页记录数"
+      required:
+        - chat_id
         - page_number
         - page_size
     ChatMessageItem:

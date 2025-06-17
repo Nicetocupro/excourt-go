@@ -21,7 +21,7 @@ func (s *ExCourtServer) CreateChat(ctx echo.Context) error {
 		Chatter2ID: req.Chatter2Id,
 	}
 
-	if err := database.Create_Chat(chat); err != nil {
+	if err := database.CreateChat(chat); err != nil {
 		return InnerError.WrapErr(err)
 	}
 	return w.JSONOK(CreateChatResp{
@@ -50,9 +50,11 @@ func (s *ExCourtServer) SendMessage(ctx echo.Context) error {
 		return BadRequest.WrapErr(err)
 	}
 
+	stu_id := ctx.Get(CtxKeyID).(string) // 从JWT中获取学生ID
+
 	message := &database.Message{
 		ChatID:      req.ChatId,
-		FromStudent: ctx.Get("student_id").(string), // 从JWT中获取学生ID
+		FromStudent: stu_id,
 		Msg:         req.Content,
 		MsgType:     req.ContentType,
 	}
@@ -66,27 +68,18 @@ func (s *ExCourtServer) SendMessage(ctx echo.Context) error {
 	})
 }
 
-func (s *ExCourtServer) GetChatMessages(ctx echo.Context) error {
+func (s *ExCourtServer) GetChatList(ctx echo.Context) error {
 	if s == nil {
 		return BadRequest.WrapErr(errors.New("server is nil"))
 	}
 	w := ApiWrap(ctx)
 
-	var req GetChatMessagesReq
+	var req GetChatListReq
 	if err := ctx.Bind(&req); err != nil {
 		return BadRequest.WrapErr(err)
 	}
 
-	// 校验分页参数
-	if req.PageNumber < 1 || req.PageNumber > 100 {
-		return BadRequest.WrapErr(errors.New("invalid page_number"))
-	}
-	if req.PageSize < 1 || req.PageSize > 50 {
-		return BadRequest.WrapErr(errors.New("invalid page_size"))
-	}
-
-	// 从JWT中获取聊天者ID
-	chatterID := ctx.Get("student_id").(string)
+	userID := ctx.Get(CtxKeyID).(string)
 
 	// 创建分页对象
 	pagination := database.Pagination{
@@ -94,8 +87,48 @@ func (s *ExCourtServer) GetChatMessages(ctx echo.Context) error {
 		Size:   req.PageSize,
 	}
 
-	// 查询聊天记录
-	messages, total, err := database.GetChatMessages(chatterID, pagination)
+	chats, total, err := database.FetchChatList(database.FetchChatListReq{
+		Pagination: pagination,
+		UserID:     &userID,
+	})
+	if err != nil {
+		return InnerError.WrapErr(err)
+	}
+
+	response := GetChatListResp{
+		Total: int(total),
+	}
+
+	response.Chats = lo.Map(chats, func(chat database.Chat, _ int) ChatItem {
+		return ChatItem{
+			ChatId:     chat.ChatID,
+			Chatter1Id: chat.Chatter1ID,
+			Chatter2Id: chat.Chatter2ID,
+			Timestamp:  chat.Model.UpdatedAt,
+		}
+	})
+
+	return w.JSONOK(response)
+}
+
+func (s *ExCourtServer) GetChatMessages(ctx echo.Context) error {
+	w := ApiWrap(ctx)
+
+	var req GetChatMessagesReq
+	if err := ctx.Bind(&req); err != nil {
+		return BadRequest.WrapErr(err)
+	}
+
+	// 创建分页对象
+	pagination := database.Pagination{
+		Number: req.PageNumber,
+		Size:   req.PageSize,
+	}
+
+	messages, total, err := database.FetchChatMessages(database.FetchChatMessagesReq{
+		ChatID:     req.ChatId,
+		Pagination: pagination,
+	})
 	if err != nil {
 		return InnerError.WrapErr(err)
 	}
@@ -103,14 +136,13 @@ func (s *ExCourtServer) GetChatMessages(ctx echo.Context) error {
 	response := GetChatMessagesResp{
 		Total: int(total),
 	}
-
-	response.Messages = lo.Map(messages, func(message database.Message, _ int) ChatMessageItem {
+	response.Messages = lo.Map(messages, func(msg database.Message, _ int) ChatMessageItem {
 		return ChatMessageItem{
-			ChatId:      message.ChatID,
-			SenderId:    message.FromStudent,
-			Content:     message.Msg,
-			ContentType: message.MsgType,
-			Timestamp:   message.Model.UpdatedAt,
+			ChatId:      msg.ChatID,
+			SenderId:    msg.FromStudent,
+			Content:     msg.Msg,
+			Timestamp:   msg.Model.UpdatedAt,
+			ContentType: msg.MsgType,
 		}
 	})
 

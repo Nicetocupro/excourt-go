@@ -29,13 +29,16 @@ type ServerInterface interface {
 	// (POST /ExchangeCourt)
 	ExchangeCourt(ctx echo.Context) error
 
+	// (POST /GetChatList)
+	GetChatList(ctx echo.Context) error
+
 	// (POST /GetChatMessages)
 	GetChatMessages(ctx echo.Context) error
 
-	// (GET /GetLostAndFound)
+	// (POST /GetLostAndFound)
 	GetLostAndFound(ctx echo.Context) error
 
-	// (GET /GetLostAndFoundByOwnerId)
+	// (POST /GetLostAndFoundByOwnerId)
 	GetLostAndFoundByOwnerId(ctx echo.Context) error
 
 	// (POST /GrabForSendCourt)
@@ -134,6 +137,15 @@ func (w *ServerInterfaceWrapper) ExchangeCourt(ctx echo.Context) error {
 
 	// Invoke the callback with all the unmarshaled arguments
 	err = w.Handler.ExchangeCourt(ctx)
+	return err
+}
+
+// GetChatList converts echo context to params.
+func (w *ServerInterfaceWrapper) GetChatList(ctx echo.Context) error {
+	var err error
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetChatList(ctx)
 	return err
 }
 
@@ -314,9 +326,10 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 	router.DELETE(baseURL+"/DeleteChat", wrapper.DeleteChat)
 	router.POST(baseURL+"/DeleteLostAndFound", wrapper.DeleteLostAndFound)
 	router.POST(baseURL+"/ExchangeCourt", wrapper.ExchangeCourt)
+	router.POST(baseURL+"/GetChatList", wrapper.GetChatList)
 	router.POST(baseURL+"/GetChatMessages", wrapper.GetChatMessages)
-	router.GET(baseURL+"/GetLostAndFound", wrapper.GetLostAndFound)
-	router.GET(baseURL+"/GetLostAndFoundByOwnerId", wrapper.GetLostAndFoundByOwnerId)
+	router.POST(baseURL+"/GetLostAndFound", wrapper.GetLostAndFound)
+	router.POST(baseURL+"/GetLostAndFoundByOwnerId", wrapper.GetLostAndFoundByOwnerId)
 	router.POST(baseURL+"/GrabForSendCourt", wrapper.GrabForSendCourt)
 	router.POST(baseURL+"/ListCourtOfferRequest", wrapper.ListCourtOfferRequest)
 	router.POST(baseURL+"/ListCourtRequest", wrapper.ListCourtRequest)

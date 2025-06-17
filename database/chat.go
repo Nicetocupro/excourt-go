@@ -1,7 +1,9 @@
 package database
 
 import (
-	"github.com/google/uuid"
+	"excourt/utils"
+
+	"gorm.io/gorm"
 )
 
 type Chat struct {
@@ -19,9 +21,9 @@ type Message struct {
 	MsgType     int    `gorm:"not null"` // 消息类型 0:文本 1:图片
 }
 
-func Create_Chat(chat *Chat) error {
+func CreateChat(chat *Chat) error {
 	if chat.ChatID == "" {
-		chat.ChatID = uuid.NewString()
+		chat.ChatID = utils.UUID()
 	}
 	result := DB.Create(chat)
 	return result.Error
@@ -37,22 +39,74 @@ func SendMessage(message *Message) error {
 	return result.Error
 }
 
-func GetChatMessages(chatterID string, pagination Pagination) ([]Message, int64, error) {
+type FetchChatListReq struct {
+	Pagination Pagination
+	UserID     *string
+}
+
+func FetchChatList(req FetchChatListReq) ([]Chat, int64, error) {
 	var total int64
-	if err := DB.Model(&Message{}).
-		Where("chat_id IN (SELECT chat_id FROM chats WHERE chatter1_id = ? OR chatter2_id = ?)", chatterID, chatterID).
-		Count(&total).Error; err != nil {
-		return nil, 0, err
+	var chats []Chat
+
+	fn := func(tx *gorm.DB) error {
+		query := tx
+		if req.UserID != nil {
+			query = query.Where("user_id = ?", req.UserID)
+		}
+		query = query.Session(&gorm.Session{})
+		// 查询总数
+		if err := query.Model(&Chat{}).
+			Count(&total).Error; err != nil {
+			return err
+		}
+		// 查询聊天列表
+		if err := query.
+			Order("updated_at DESC").
+			Offset(req.Pagination.Offset()).
+			Limit(req.Pagination.Limit()).
+			Find(&chats).Error; err != nil {
+			return err
+		}
+		return nil
 	}
 
+	err := DB.Transaction(fn)
+	if err != nil {
+		return nil, 0, err
+	}
+	return chats, total, nil
+}
+
+type FetchChatMessagesReq struct {
+	ChatID     string
+	Pagination Pagination
+}
+
+func FetchChatMessages(req FetchChatMessagesReq) ([]Message, int64, error) {
+	var total int64
 	var messages []Message
-	if err := DB.Where("chat_id IN (SELECT chat_id FROM chats WHERE chatter1_id = ? OR chatter2_id = ?)", chatterID, chatterID).
-		Order("created_at DESC").
-		Offset(pagination.Offset()).
-		Limit(pagination.Limit()).
-		Find(&messages).Error; err != nil {
-		return nil, 0, err
+
+	fn := func(tx *gorm.DB) error {
+		query := tx.Where("chat_id = ?", req.ChatID).Session(&gorm.Session{})
+		// 查询总数
+		if err := query.Model(&Message{}).
+			Count(&total).Error; err != nil {
+			return err
+		}
+		// 查询消息列表
+		if err := query.
+			Order("created_at ASC").
+			Offset(req.Pagination.Offset()).
+			Limit(req.Pagination.Limit()).
+			Find(&messages).Error; err != nil {
+			return err
+		}
+		return nil
 	}
 
+	err := DB.Transaction(fn)
+	if err != nil {
+		return nil, 0, err
+	}
 	return messages, total, nil
 }

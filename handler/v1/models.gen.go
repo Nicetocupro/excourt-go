@@ -53,6 +53,21 @@ const (
 	UploadCourtReqCampusSiPing  UploadCourtReqCampus = "SiPing"
 )
 
+// ChatItem defines model for ChatItem.
+type ChatItem struct {
+	// ChatId 聊天ID
+	ChatId string `json:"chat_id"`
+
+	// Chatter1Id 聊天者1学号
+	Chatter1Id string `json:"chatter1_id"`
+
+	// Chatter2Id 聊天者2学号
+	Chatter2Id string `json:"chatter2_id"`
+
+	// Timestamp 聊天时间戳
+	Timestamp time.Time `json:"timestamp"`
+}
+
 // ChatMessageItem defines model for ChatMessageItem.
 type ChatMessageItem struct {
 	// ChatId 聊天ID
@@ -227,10 +242,30 @@ type ExchangeCourtResp struct {
 	Status bool `json:"status"`
 }
 
-// GetChatMessagesReq defines model for GetChatMessagesReq.
-type GetChatMessagesReq struct {
+// GetChatListReq defines model for GetChatListReq.
+type GetChatListReq struct {
 	// ChatterId 聊天者学号
 	ChatterId string `json:"chatter_id"`
+
+	// PageNumber 页码
+	PageNumber int `json:"page_number"`
+
+	// PageSize 每页记录数
+	PageSize int `json:"page_size"`
+}
+
+// GetChatListResp defines model for GetChatListResp.
+type GetChatListResp struct {
+	Chats []ChatItem `json:"chats"`
+
+	// Total 总聊天数
+	Total int `json:"total"`
+}
+
+// GetChatMessagesReq defines model for GetChatMessagesReq.
+type GetChatMessagesReq struct {
+	// ChatId 聊天ID
+	ChatId string `json:"chat_id"`
 
 	// PageNumber 页码
 	PageNumber int `json:"page_number"`
@@ -566,6 +601,9 @@ type DeleteLostAndFoundJSONRequestBody = DeleteLostAndFoundReq
 
 // ExchangeCourtJSONRequestBody defines body for ExchangeCourt for application/json ContentType.
 type ExchangeCourtJSONRequestBody = ExchangeCourtReq
+
+// GetChatListJSONRequestBody defines body for GetChatList for application/json ContentType.
+type GetChatListJSONRequestBody = GetChatListReq
 
 // GetChatMessagesJSONRequestBody defines body for GetChatMessages for application/json ContentType.
 type GetChatMessagesJSONRequestBody = GetChatMessagesReq
