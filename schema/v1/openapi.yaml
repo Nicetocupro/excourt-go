@@ -68,18 +68,18 @@ paths:
                     properties:
                       Data:
                         $ref: "#/components/schemas/UpdateStudentProfileResp"
-  /GetStudentCourts:
+  /ListCourts:
     post:
-      operationId: GetStudentCourts
+      operationId: ListCourts
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/GetStudentCourtsReq"
+              $ref: "#/components/schemas/ListCourtsReq"
       responses:
         "200":
-          description: 获取学生场地列表成功
+          description: 获取场地列表成功
           content:
             application/json:
               schema:
@@ -88,7 +88,7 @@ paths:
                   - type: object
                     properties:
                       Data:
-                        $ref: "#/components/schemas/GetStudentCourtsResp"
+                        $ref: "#/components/schemas/ListCourtsResp"
   /CreateChat:
     post:
       operationId: CreateChat
@@ -289,6 +289,154 @@ paths:
               schema:
                 type: string
                 example: "Pong"
+  /UploadCourt:
+    post:
+      operationId: UploadCourt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadCourtReq"
+      responses:
+        "200":
+          description: 上传场地成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/UploadCourtResp"
+  /ExchangeCourt:
+    post:
+      operationId: ExchangeCourt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExchangeCourtReq"
+      responses:
+        "200":
+          description: 提交换场请求成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/ExchangeCourtResp"
+  /ListCourtRequest:
+    post:
+      operationId: ListCourtRequest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListCourtRequestReq"
+      responses:
+        "200":
+          description: 获取换场请求列表成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/ListCourtRequestResp"
+  /ListCourtOfferRequest:
+    post:
+      operationId: ListCourtOfferRequest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListCourtOfferRequestReq"
+      responses:
+        "200":
+          description: 获取拼场请求列表成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/ListCourtOfferRequestResp"
+  /GrabForSendCourt:
+    post:
+      operationId: GrabForSendCourt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GrabForSendCourtReq"
+      responses:
+        "200":
+          description: 获取赠送场地成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/GrabForSendCourtResp"
+  /RespondExCourtRequest:
+    post:
+      operationId: RespondExCourtRequest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RespondExCourtRequestReq"
+      responses:
+        "200":
+          description: 处理换场请求成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/RespondExCourtRequestResp"
+  /RespondCourtOffer:
+    post:
+      operationId: RespondCourtOffer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RespondCourtOfferReq"
+      responses:
+        "200":
+          description: 处理赠送场地请求成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CommonResponse'
+                  - type: object
+                    properties:
+                      Data:
+                        $ref: "#/components/schemas/RespondCourtOfferResp"
+
 components:
   schemas:
     CommonResponse:
@@ -371,7 +519,7 @@ components:
           description: "更新状态"
       required:
         - status
-    CourtsRespItem:
+    CourtRecordsItem:
       type: object
       properties:
         id:
@@ -401,24 +549,147 @@ components:
         - time
         - court_no
         - qr_code_url
-    GetStudentCourtsResp:
+    UploadCourtReq:
+      type: object
+      properties:
+        campus:
+          type: string
+          description: "校区"
+          enum: ["JiaDing", "SiPing", "Huxi", "HuBei"]
+        date:
+          type: string
+          format: date
+          description: "日期"
+        time:
+          type: integer
+          description: "时间段（0-12）"
+        for_send:
+          type: boolean
+          description: "是否用于赠送"
+      required:
+        - campus
+        - date
+        - time
+        - for_send
+    UploadCourtResp:
+      type: object
+      properties:
+        court_id:
+          type: string
+          description: "场地ID"
+      required:
+        - court_id
+    ExchangeCourtReq:
+      type: object
+      properties:
+        ex_court_id:
+          type: string
+          description: "想要交换的场地ID"
+        court_id:
+          type: string
+          description: "用于交换的场地ID"
+      required:
+        - ex_court_id
+        - court_id
+    ExchangeCourtResp:
+      type: object
+      properties:
+        status:
+          type: boolean
+          description: "请求状态"
+      required:
+        - status
+    GrabForSendCourtReq:
+      type: object
+      properties:
+        court_id:
+          type: string
+          description: "要获取的赠送场地ID"
+      required:
+        - court_id
+    GrabForSendCourtResp:
+      type: object
+      properties:
+        status:
+          type: boolean
+          description: "获取状态"
+      required:
+        - status
+    CourtExchangeRequestItem:
+      type: object
+      properties:
+        id:
+          type: string
+          description: "请求ID"
+        from_stu_id:
+          type: string
+          description: "发起请求的学生ID"
+        ex_court_id:
+          type: string
+          description: "想要交换的场地ID"
+        from_court_id:
+          type: string
+          description: "用于交换的场地ID"
+        status:
+          type: string
+          description: "请求状态"
+          enum: ["Pending", "Accepted", "Rejected"]
+        updated_at:
+          type: string
+          format: date-time
+          description: "更新时间"
+      required:
+        - id
+        - from_stu_id
+        - ex_court_id
+        - from_court_id
+        - status
+        - created_at
+        - updated_at
+    ListCourtRequestReq:
+      type: object
+      required:
+        - page_number
+        - page_size
+        - from_self
+      properties:
+        page_number:
+          type: integer
+          minimum: 1
+          description: "页码"
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 50
+          description: "每页记录数"
+        from_self:
+          type: boolean
+          description: "是否只查看自己发起的请求"
+        status:
+          description: 用于查询不同状态，比如历史查询就查询Accepted和Rejected, 查询新请求就查询Pending
+          type: array
+          items:
+            type: string
+            enum: ["Pending", "Accepted", "Rejected"]
+    ListCourtRequestResp:
       type: object
       properties:
         total:
           type: integer
           description: "总记录数"
-        courts:
+        requests:
           type: array
           items:
-            $ref: "#/components/schemas/CourtsRespItem"
+            $ref: "#/components/schemas/CourtExchangeRequestItem"
       required:
         - total
-        - courts
-    GetStudentCourtsReq:
+        - requests
+    ListCourtsReq:
       type: object
       required:
         - page_number
         - page_size
+        - all_student
       properties:
         page_number:
           type: integer
@@ -430,6 +701,127 @@ components:
           minimum: 1
           maximum: 50
           description: "每页记录数"
+        all_student:
+          type: boolean
+          description: "是否获取所有学生的记录,如果是否,那么获取当前学生"
+    ListCourtsResp:
+      type: object
+      properties:
+        total:
+          type: integer
+          description: "总记录数"
+        courts:
+          type: array
+          items:
+            $ref: "#/components/schemas/CourtRecordsItem"
+      required:
+        - total
+        - courts
+    RespondExCourtRequestReq:
+      type: object
+      required:
+        - excourt_request_id
+        - accept
+      properties:
+        excourt_request_id:
+          type: string
+          description: "换场请求ID"
+        accept:
+          type: boolean
+          description: "是否接受请求"
+    RespondExCourtRequestResp:
+      type: object
+      properties:
+        status:
+          type: boolean
+          description: "处理状态"
+      required:
+        - status
+    CourtOfferRequestItem:
+      type: object
+      properties:
+        id:
+          type: string
+          description: "请求ID"
+        initiator_id:
+          type: string
+          description: "发起请求的学生ID"
+        target_court_id:
+          type: string
+          description: "目标场地ID"
+        status:
+          type: string
+          description: "请求状态"
+          enum: ["pending", "accepted", "rejected"]
+        updated_at:
+          type: string
+          format: date-time
+          description: "更新时间"
+      required:
+        - id
+        - initiator_id
+        - target_court_id
+        - status
+        - updated_at
+    ListCourtOfferRequestReq:
+      type: object
+      required:
+        - page_number
+        - page_size
+        - from_self
+      properties:
+        page_number:
+          type: integer
+          minimum: 1
+          description: "页码"
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 50
+          description: "每页记录数"
+        from_self:
+          type: boolean
+          description: "是否只查看自己发起的请求"
+        status:
+          description: 用于查询不同状态
+          type: array
+          items:
+            type: string
+            enum: ["pending", "accepted", "rejected"]
+
+    ListCourtOfferRequestResp:
+      type: object
+      properties:
+        total:
+          type: integer
+          description: "总记录数"
+        requests:
+          type: array
+          items:
+            $ref: "#/components/schemas/CourtOfferRequestItem"
+      required:
+        - total
+        - requests
+    RespondCourtOfferReq:
+      type: object
+      required:
+        - offer_request_id
+        - accept
+      properties:
+        offer_request_id:
+          type: string
+          description: "赠送请求ID"
+        accept:
+          type: boolean
+          description: "是否接受请求"
+    RespondCourtOfferResp:
+      type: object
+      properties:
+        status:
+          type: boolean
+          description: "处理状态"
+      required:
+        - status
     CreateChatReq:
       type: object
       properties:

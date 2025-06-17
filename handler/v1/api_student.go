@@ -51,7 +51,7 @@ func (s *ExCourtServer) RegisterStudent(ctx echo.Context) error {
 		return BadRequest.WrapErr(err)
 	}
 	if req.Id == "" || req.Name == "" || req.Password == "" || req.Nickname == "" {
-		return BadRequest.WrapErr(ErrMissingFields)
+		return ErrMissingFields
 	}
 
 	// 加密密码
@@ -92,13 +92,13 @@ func (s *ExCourtServer) UpdateStudentProfile(ctx echo.Context) error {
 	}
 
 	// 从JWT中获取学生ID
-	studentID := ctx.Get("student_id").(string)
+	studentID := ctx.Get(CtxKeyID).(string)
 
 	// 获取学生信息
 	student, err := database.GetStudentByID(studentID)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return BadRequest.WrapErr(ErrStudentNotFound)
+			return ErrStudentNotFound
 		}
 		return InnerError.WrapErr(err)
 	}
@@ -122,7 +122,7 @@ func (s *ExCourtServer) UpdateStudentProfile(ctx echo.Context) error {
 	// 保存更新
 	if err := database.DB.Save(student).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return BadRequest.WrapErr(ErrStudentNotFound)
+			return ErrStudentNotFound
 		}
 		return InnerError.WrapErr(err)
 	}
@@ -143,7 +143,7 @@ func (s *ExCourtServer) LoginStudent(ctx echo.Context) error {
 	student, err := database.GetStudentByID(req.Id)
 	// 判断gorm.ErrRecordNotFound
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return BadRequest.WrapErr(ErrStudentNotFound)
+		return ErrStudentNotFound
 	}
 	if err != nil {
 		return InnerError.WrapErr(err)
@@ -151,7 +151,7 @@ func (s *ExCourtServer) LoginStudent(ctx echo.Context) error {
 
 	// 验证密码
 	if !verifyPassword(student.Password, req.Password) {
-		return BadRequest.WrapErr(ErrInvalidPassword)
+		return ErrInvalidPassword
 	}
 
 	// 生成JWT token
@@ -172,20 +172,16 @@ func (s *ExCourtServer) LoginStudent(ctx echo.Context) error {
 	})
 }
 
-func (s *ExCourtServer) GetStudentCourts(ctx echo.Context) error {
-	if s == nil {
-		return InnerError.WrapErr(errors.New("server is nil"))
-	}
+func (s *ExCourtServer) ListCourts(ctx echo.Context) error {
 	w := ApiWrap(ctx)
-
 	// 获取并校验请求参数
-	var req GetStudentCourtsReq
+	var req ListCourtsReq
 	if err := ctx.Bind(&req); err != nil {
 		return BadRequest.WrapErr(err)
 	}
 
 	// 校验分页参数
-	if req.PageNumber < 1 || req.PageNumber > 100 {
+	if req.PageNumber < 1 {
 		return BadRequest.WrapErr(errors.New("invalid page_number"))
 	}
 	if req.PageSize < 1 || req.PageSize > 50 {
@@ -200,29 +196,36 @@ func (s *ExCourtServer) GetStudentCourts(ctx echo.Context) error {
 		Number: req.PageNumber,
 		Size:   req.PageSize,
 	}
-
+	dbReq := database.ListCourtRecordsReq{
+		StuID:      &studentID,
+		Pagination: pagination,
+	}
+	if req.AllStudent {
+		dbReq.StuID = &studentID
+	}
 	// 查询学生拥有的场地列表
-	courts, total, err := database.FetchOwnedCourts(studentID, pagination)
+	courts, total, err := database.ListCourtRecords(dbReq)
 	if err != nil {
 		return InnerError.WrapErr(err)
 	}
 
 	// 构造响应
-	response := GetStudentCourtsResp{
+	response := ListCourtsResp{
 		Total: int(total),
 	}
 
 	// 填充场地信息
-	response.Courts = lo.Map(courts, func(court database.Court, _ int) CourtsRespItem {
-		return CourtsRespItem{
-			Id:        court.ID,
-			Campus:    CourtsRespItemCampus(court.Campus),
-			Date:      openapi_types.Date{Time: court.Date},
-			Time:      court.Time,
-			CourtNo:   court.No,
-			QrCodeUrl: court.QRCodeURL,
-		}
-	})
+	response.Courts = lo.Map(courts,
+		func(court database.CourtRecord, _ int) CourtRecordsItem {
+			return CourtRecordsItem{
+				Id:        court.ID,
+				Campus:    CourtRecordsItemCampus(court.Campus),
+				Date:      openapi_types.Date{Time: court.Date},
+				Time:      court.Time,
+				CourtNo:   court.No,
+				QrCodeUrl: court.QRCodeURL,
+			}
+		})
 
 	return w.JSONOK(response)
 }

@@ -9,12 +9,12 @@ import (
 var _ ServerInterface = (*ExCourtServer)(nil)
 
 type ApiWrapper struct {
-	c echo.Context
+	echo.Context
 }
 
 func ApiWrap(ctx echo.Context) *ApiWrapper {
 	w := &ApiWrapper{
-		c: ctx,
+		ctx,
 	}
 	return w
 }
@@ -25,7 +25,7 @@ type Resp struct {
 }
 
 func (w *ApiWrapper) JSONOK(data any) error {
-	return w.c.JSON(http.StatusOK, Resp{
+	return w.JSON(http.StatusOK, Resp{
 		CommonResponse{
 			Ecode: 0,
 			Msg:   "ok",

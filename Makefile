@@ -1,4 +1,4 @@
-.PHONY: schema docker-service
+.PHONY: schema docker-service go-dev-log mysql-cli
 TIMESTAMP=$(shell date +%Y%m%d-%H%M%S)
 V1_SCHEMA_DIR=schema/v1
 

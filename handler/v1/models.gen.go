@@ -9,12 +9,48 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
-// Defines values for CourtsRespItemCampus.
+// Defines values for CourtExchangeRequestItemStatus.
 const (
-	HuBei   CourtsRespItemCampus = "HuBei"
-	Huxi    CourtsRespItemCampus = "Huxi"
-	JiaDing CourtsRespItemCampus = "JiaDing"
-	SiPing  CourtsRespItemCampus = "SiPing"
+	CourtExchangeRequestItemStatusAccepted CourtExchangeRequestItemStatus = "Accepted"
+	CourtExchangeRequestItemStatusPending  CourtExchangeRequestItemStatus = "Pending"
+	CourtExchangeRequestItemStatusRejected CourtExchangeRequestItemStatus = "Rejected"
+)
+
+// Defines values for CourtOfferRequestItemStatus.
+const (
+	CourtOfferRequestItemStatusAccepted CourtOfferRequestItemStatus = "accepted"
+	CourtOfferRequestItemStatusPending  CourtOfferRequestItemStatus = "pending"
+	CourtOfferRequestItemStatusRejected CourtOfferRequestItemStatus = "rejected"
+)
+
+// Defines values for CourtRecordsItemCampus.
+const (
+	CourtRecordsItemCampusHuBei   CourtRecordsItemCampus = "HuBei"
+	CourtRecordsItemCampusHuxi    CourtRecordsItemCampus = "Huxi"
+	CourtRecordsItemCampusJiaDing CourtRecordsItemCampus = "JiaDing"
+	CourtRecordsItemCampusSiPing  CourtRecordsItemCampus = "SiPing"
+)
+
+// Defines values for ListCourtOfferRequestReqStatus.
+const (
+	ListCourtOfferRequestReqStatusAccepted ListCourtOfferRequestReqStatus = "accepted"
+	ListCourtOfferRequestReqStatusPending  ListCourtOfferRequestReqStatus = "pending"
+	ListCourtOfferRequestReqStatusRejected ListCourtOfferRequestReqStatus = "rejected"
+)
+
+// Defines values for ListCourtRequestReqStatus.
+const (
+	ListCourtRequestReqStatusAccepted ListCourtRequestReqStatus = "Accepted"
+	ListCourtRequestReqStatusPending  ListCourtRequestReqStatus = "Pending"
+	ListCourtRequestReqStatusRejected ListCourtRequestReqStatus = "Rejected"
+)
+
+// Defines values for UploadCourtReqCampus.
+const (
+	UploadCourtReqCampusHuBei   UploadCourtReqCampus = "HuBei"
+	UploadCourtReqCampusHuxi    UploadCourtReqCampus = "Huxi"
+	UploadCourtReqCampusJiaDing UploadCourtReqCampus = "JiaDing"
+	UploadCourtReqCampusSiPing  UploadCourtReqCampus = "SiPing"
 )
 
 // ChatMessageItem defines model for ChatMessageItem.
@@ -41,10 +77,55 @@ type CommonResponse struct {
 	Msg   string `json:"msg"`
 }
 
-// CourtsRespItem defines model for CourtsRespItem.
-type CourtsRespItem struct {
+// CourtExchangeRequestItem defines model for CourtExchangeRequestItem.
+type CourtExchangeRequestItem struct {
+	// ExCourtId 想要交换的场地ID
+	ExCourtId string `json:"ex_court_id"`
+
+	// FromCourtId 用于交换的场地ID
+	FromCourtId string `json:"from_court_id"`
+
+	// FromStuId 发起请求的学生ID
+	FromStuId string `json:"from_stu_id"`
+
+	// Id 请求ID
+	Id string `json:"id"`
+
+	// Status 请求状态
+	Status CourtExchangeRequestItemStatus `json:"status"`
+
+	// UpdatedAt 更新时间
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// CourtExchangeRequestItemStatus 请求状态
+type CourtExchangeRequestItemStatus string
+
+// CourtOfferRequestItem defines model for CourtOfferRequestItem.
+type CourtOfferRequestItem struct {
+	// Id 请求ID
+	Id string `json:"id"`
+
+	// InitiatorId 发起请求的学生ID
+	InitiatorId string `json:"initiator_id"`
+
+	// Status 请求状态
+	Status CourtOfferRequestItemStatus `json:"status"`
+
+	// TargetCourtId 目标场地ID
+	TargetCourtId string `json:"target_court_id"`
+
+	// UpdatedAt 更新时间
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// CourtOfferRequestItemStatus 请求状态
+type CourtOfferRequestItemStatus string
+
+// CourtRecordsItem defines model for CourtRecordsItem.
+type CourtRecordsItem struct {
 	// Campus 校区
-	Campus CourtsRespItemCampus `json:"campus"`
+	Campus CourtRecordsItemCampus `json:"campus"`
 
 	// CourtNo 场地号
 	CourtNo string `json:"court_no"`
@@ -62,8 +143,8 @@ type CourtsRespItem struct {
 	Time int `json:"time"`
 }
 
-// CourtsRespItemCampus 校区
-type CourtsRespItemCampus string
+// CourtRecordsItemCampus 校区
+type CourtRecordsItemCampus string
 
 // CreateChatReq defines model for CreateChatReq.
 type CreateChatReq struct {
@@ -131,6 +212,21 @@ type DeleteLostAndFoundResp struct {
 	Status bool `json:"status"`
 }
 
+// ExchangeCourtReq defines model for ExchangeCourtReq.
+type ExchangeCourtReq struct {
+	// CourtId 用于交换的场地ID
+	CourtId string `json:"court_id"`
+
+	// ExCourtId 想要交换的场地ID
+	ExCourtId string `json:"ex_court_id"`
+}
+
+// ExchangeCourtResp defines model for ExchangeCourtResp.
+type ExchangeCourtResp struct {
+	// Status 请求状态
+	Status bool `json:"status"`
+}
+
 // GetChatMessagesReq defines model for GetChatMessagesReq.
 type GetChatMessagesReq struct {
 	// ChatterId 聊天者学号
@@ -188,8 +284,75 @@ type GetLostAndFoundResp struct {
 	Total int `json:"total"`
 }
 
-// GetStudentCourtsReq defines model for GetStudentCourtsReq.
-type GetStudentCourtsReq struct {
+// GrabForSendCourtReq defines model for GrabForSendCourtReq.
+type GrabForSendCourtReq struct {
+	// CourtId 要获取的赠送场地ID
+	CourtId string `json:"court_id"`
+}
+
+// GrabForSendCourtResp defines model for GrabForSendCourtResp.
+type GrabForSendCourtResp struct {
+	// Status 获取状态
+	Status bool `json:"status"`
+}
+
+// ListCourtOfferRequestReq defines model for ListCourtOfferRequestReq.
+type ListCourtOfferRequestReq struct {
+	// FromSelf 是否只查看自己发起的请求
+	FromSelf bool `json:"from_self"`
+
+	// PageNumber 页码
+	PageNumber int `json:"page_number"`
+
+	// PageSize 每页记录数
+	PageSize int `json:"page_size"`
+
+	// Status 用于查询不同状态
+	Status *[]ListCourtOfferRequestReqStatus `json:"status,omitempty"`
+}
+
+// ListCourtOfferRequestReqStatus defines model for ListCourtOfferRequestReq.Status.
+type ListCourtOfferRequestReqStatus string
+
+// ListCourtOfferRequestResp defines model for ListCourtOfferRequestResp.
+type ListCourtOfferRequestResp struct {
+	Requests []CourtOfferRequestItem `json:"requests"`
+
+	// Total 总记录数
+	Total int `json:"total"`
+}
+
+// ListCourtRequestReq defines model for ListCourtRequestReq.
+type ListCourtRequestReq struct {
+	// FromSelf 是否只查看自己发起的请求
+	FromSelf bool `json:"from_self"`
+
+	// PageNumber 页码
+	PageNumber int `json:"page_number"`
+
+	// PageSize 每页记录数
+	PageSize int `json:"page_size"`
+
+	// Status 用于查询不同状态，比如历史查询就查询Accepted和Rejected, 查询新请求就查询Pending
+	Status *[]ListCourtRequestReqStatus `json:"status,omitempty"`
+}
+
+// ListCourtRequestReqStatus defines model for ListCourtRequestReq.Status.
+type ListCourtRequestReqStatus string
+
+// ListCourtRequestResp defines model for ListCourtRequestResp.
+type ListCourtRequestResp struct {
+	Requests []CourtExchangeRequestItem `json:"requests"`
+
+	// Total 总记录数
+	Total int `json:"total"`
+}
+
+// ListCourtsReq defines model for ListCourtsReq.
+type ListCourtsReq struct {
+	// AllStudent 是否获取所有学生的记录,如果是否,那么获取当前学生
+	AllStudent bool `json:"all_student"`
+
 	// PageNumber 页码
 	PageNumber int `json:"page_number"`
 
@@ -197,9 +360,9 @@ type GetStudentCourtsReq struct {
 	PageSize int `json:"page_size"`
 }
 
-// GetStudentCourtsResp defines model for GetStudentCourtsResp.
-type GetStudentCourtsResp struct {
-	Courts []CourtsRespItem `json:"courts"`
+// ListCourtsResp defines model for ListCourtsResp.
+type ListCourtsResp struct {
+	Courts []CourtRecordsItem `json:"courts"`
 
 	// Total 总记录数
 	Total int `json:"total"`
@@ -227,6 +390,36 @@ type LostAndFoundItem struct {
 
 	// Title 失物招领标题
 	Title string `json:"title"`
+}
+
+// RespondCourtOfferReq defines model for RespondCourtOfferReq.
+type RespondCourtOfferReq struct {
+	// Accept 是否接受请求
+	Accept bool `json:"accept"`
+
+	// OfferRequestId 赠送请求ID
+	OfferRequestId string `json:"offer_request_id"`
+}
+
+// RespondCourtOfferResp defines model for RespondCourtOfferResp.
+type RespondCourtOfferResp struct {
+	// Status 处理状态
+	Status bool `json:"status"`
+}
+
+// RespondExCourtRequestReq defines model for RespondExCourtRequestReq.
+type RespondExCourtRequestReq struct {
+	// Accept 是否接受请求
+	Accept bool `json:"accept"`
+
+	// ExcourtRequestId 换场请求ID
+	ExcourtRequestId string `json:"excourt_request_id"`
+}
+
+// RespondExCourtRequestResp defines model for RespondExCourtRequestResp.
+type RespondExCourtRequestResp struct {
+	// Status 处理状态
+	Status bool `json:"status"`
 }
 
 // SendMessageReq defines model for SendMessageReq.
@@ -333,6 +526,30 @@ type UpdateStudentProfileResp struct {
 	Status bool `json:"status"`
 }
 
+// UploadCourtReq defines model for UploadCourtReq.
+type UploadCourtReq struct {
+	// Campus 校区
+	Campus UploadCourtReqCampus `json:"campus"`
+
+	// Date 日期
+	Date openapi_types.Date `json:"date"`
+
+	// ForSend 是否用于赠送
+	ForSend bool `json:"for_send"`
+
+	// Time 时间段（0-12）
+	Time int `json:"time"`
+}
+
+// UploadCourtReqCampus 校区
+type UploadCourtReqCampus string
+
+// UploadCourtResp defines model for UploadCourtResp.
+type UploadCourtResp struct {
+	// CourtId 场地ID
+	CourtId string `json:"court_id"`
+}
+
 // DeleteChatParams defines parameters for DeleteChat.
 type DeleteChatParams struct {
 	ChatId DeleteChatReq `form:"chat_id" json:"chat_id"`
@@ -347,6 +564,9 @@ type CreateLostAndFoundJSONRequestBody = CreateLostAndFoundReq
 // DeleteLostAndFoundJSONRequestBody defines body for DeleteLostAndFound for application/json ContentType.
 type DeleteLostAndFoundJSONRequestBody = DeleteLostAndFoundReq
 
+// ExchangeCourtJSONRequestBody defines body for ExchangeCourt for application/json ContentType.
+type ExchangeCourtJSONRequestBody = ExchangeCourtReq
+
 // GetChatMessagesJSONRequestBody defines body for GetChatMessages for application/json ContentType.
 type GetChatMessagesJSONRequestBody = GetChatMessagesReq
 
@@ -356,14 +576,29 @@ type GetLostAndFoundJSONRequestBody = GetLostAndFoundReq
 // GetLostAndFoundByOwnerIdJSONRequestBody defines body for GetLostAndFoundByOwnerId for application/json ContentType.
 type GetLostAndFoundByOwnerIdJSONRequestBody = GetLostAndFoundByOwnerIdReq
 
-// GetStudentCourtsJSONRequestBody defines body for GetStudentCourts for application/json ContentType.
-type GetStudentCourtsJSONRequestBody = GetStudentCourtsReq
+// GrabForSendCourtJSONRequestBody defines body for GrabForSendCourt for application/json ContentType.
+type GrabForSendCourtJSONRequestBody = GrabForSendCourtReq
+
+// ListCourtOfferRequestJSONRequestBody defines body for ListCourtOfferRequest for application/json ContentType.
+type ListCourtOfferRequestJSONRequestBody = ListCourtOfferRequestReq
+
+// ListCourtRequestJSONRequestBody defines body for ListCourtRequest for application/json ContentType.
+type ListCourtRequestJSONRequestBody = ListCourtRequestReq
+
+// ListCourtsJSONRequestBody defines body for ListCourts for application/json ContentType.
+type ListCourtsJSONRequestBody = ListCourtsReq
 
 // LoginStudentJSONRequestBody defines body for LoginStudent for application/json ContentType.
 type LoginStudentJSONRequestBody = StudentLoginReq
 
 // RegisterStudentJSONRequestBody defines body for RegisterStudent for application/json ContentType.
 type RegisterStudentJSONRequestBody = StudentRegisterReq
+
+// RespondCourtOfferJSONRequestBody defines body for RespondCourtOffer for application/json ContentType.
+type RespondCourtOfferJSONRequestBody = RespondCourtOfferReq
+
+// RespondExCourtRequestJSONRequestBody defines body for RespondExCourtRequest for application/json ContentType.
+type RespondExCourtRequestJSONRequestBody = RespondExCourtRequestReq
 
 // SendMessageJSONRequestBody defines body for SendMessage for application/json ContentType.
 type SendMessageJSONRequestBody = SendMessageReq
@@ -373,3 +608,6 @@ type UpdateLostAndFoundJSONRequestBody = UpdateLostAndFoundReq
 
 // UpdateStudentProfileJSONRequestBody defines body for UpdateStudentProfile for application/json ContentType.
 type UpdateStudentProfileJSONRequestBody = UpdateStudentProfileReq
+
+// UploadCourtJSONRequestBody defines body for UploadCourt for application/json ContentType.
+type UploadCourtJSONRequestBody = UploadCourtReq
