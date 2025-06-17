@@ -20,7 +20,7 @@ type ServerInterface interface {
 	// (POST /CreateLostAndFound)
 	CreateLostAndFound(ctx echo.Context) error
 
-	// (DELETE /DeleteChat)
+	// (POST /DeleteChat)
 	DeleteChat(ctx echo.Context, params DeleteChatParams) error
 
 	// (POST /DeleteLostAndFound)
@@ -323,7 +323,7 @@ func RegisterHandlersWithBaseURL(router EchoRouter, si ServerInterface, baseURL 
 
 	router.POST(baseURL+"/CreateChat", wrapper.CreateChat)
 	router.POST(baseURL+"/CreateLostAndFound", wrapper.CreateLostAndFound)
-	router.DELETE(baseURL+"/DeleteChat", wrapper.DeleteChat)
+	router.POST(baseURL+"/DeleteChat", wrapper.DeleteChat)
 	router.POST(baseURL+"/DeleteLostAndFound", wrapper.DeleteLostAndFound)
 	router.POST(baseURL+"/ExchangeCourt", wrapper.ExchangeCourt)
 	router.POST(baseURL+"/GetChatList", wrapper.GetChatList)

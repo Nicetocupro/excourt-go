@@ -111,7 +111,7 @@ paths:
                       Data:
                         $ref: "#/components/schemas/CreateChatResp"
   /DeleteChat:
-    delete:
+    post:
       operationId: DeleteChat
       parameters:
         - name: chat_id

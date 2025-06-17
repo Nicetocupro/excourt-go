@@ -2,6 +2,8 @@ package database
 
 import (
 	"excourt/utils"
+
+	"gorm.io/gorm"
 )
 
 type LostAndFound struct {
@@ -36,26 +38,59 @@ func GetLostAndFoundById(id string, owner_id string) (*LostAndFound, error) {
 	return &item, nil
 }
 
-func GetAllLostAndFound(pagination Pagination) ([]LostAndFound, int64, error) {
+type FetchAllLostAndFoundReq struct {
+	Pagination Pagination
+}
+
+func FetchAllLostAndFound(req FetchAllLostAndFoundReq) ([]LostAndFound, int64, error) {
 	var total int64
-	if err := DB.Model(&LostAndFound{}).Count(&total).Error; err != nil {
-		return nil, 0, err
-	}
 	var items []LostAndFound
-	if err := DB.Offset(pagination.Offset()).Limit(pagination.Limit()).Find(&items).Error; err != nil {
+
+	err := DB.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Model(&LostAndFound{}).Count(&total).Error; err != nil {
+			return err
+		}
+		if err := tx.Order("updated_time DESC").
+			Offset(req.Pagination.Offset()).
+			Limit(req.Pagination.Limit()).
+			Find(&items).Error; err != nil {
+			return err
+		}
+		return nil
+	})
+
+	if err != nil {
 		return nil, 0, err
 	}
+
 	return items, total, nil
 }
 
-func GetLostAndFoundByOwnerId(ownerId string, pagination Pagination) ([]LostAndFound, int64, error) {
+type FetchLostAndFoundByIdReq struct {
+	OwnerId    string
+	Pagination Pagination
+}
+
+func FetchLostAndFoundByOwnerId(req FetchLostAndFoundByIdReq) ([]LostAndFound, int64, error) {
 	var total int64
-	if err := DB.Model(&LostAndFound{}).Where("owner_id = ?", ownerId).Count(&total).Error; err != nil {
-		return nil, 0, err
-	}
 	var items []LostAndFound
-	if err := DB.Where("owner_id = ?", ownerId).Offset(pagination.Offset()).Limit(pagination.Limit()).Find(&items).Error; err != nil {
+
+	err := DB.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Model(&LostAndFound{}).Where("owner_id = ?", req.OwnerId).Count(&total).Error; err != nil {
+			return err
+		}
+		if err := tx.Where("owner_id = ?", req.OwnerId).
+			Order("updated_time DESC").
+			Offset(req.Pagination.Offset()).Limit(req.Pagination.Limit()).
+			Find(&items).Error; err != nil {
+			return err
+		}
+		return nil
+	})
+
+	if err != nil {
 		return nil, 0, err
 	}
+
 	return items, total, nil
 }

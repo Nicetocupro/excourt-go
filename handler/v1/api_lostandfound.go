@@ -15,11 +15,14 @@ func (s *ExCourtServer) CreateLostAndFound(ctx echo.Context) error {
 	if err := ctx.Bind(&req); err != nil {
 		return BadRequest.WrapErr(err)
 	}
+
+	stu_id := ctx.Get(CtxKeyID).(string) // 从JWT中获取学生ID
+
 	item := &database.LostAndFound{
 		Title:       req.Title,
 		Description: req.Description,
 		Image:       req.Image,
-		OwnerId:     ctx.Get("student_id").(string), // 从JWT中获取学生ID
+		OwnerId:     stu_id,
 		Contact:     req.ContactInfo,
 	}
 	if err := database.CreateLostAndFound(item); err != nil {
@@ -36,7 +39,7 @@ func (s *ExCourtServer) DeleteLostAndFound(ctx echo.Context) error {
 	if err := ctx.Bind(&req); err != nil {
 		return BadRequest.WrapErr(err)
 	}
-	ownerId := ctx.Get("student_id").(string) // 从JWT中获取学生ID
+	ownerId := ctx.Get(CtxKeyID).(string) // 从JWT中获取学生ID
 	if err := database.DeleteLostAndFound(req.LostAndFoundId, ownerId); err != nil {
 		return InnerError.WrapErr(err)
 	}
@@ -51,7 +54,7 @@ func (s *ExCourtServer) UpdateLostAndFound(ctx echo.Context) error {
 	if err := ctx.Bind(&req); err != nil {
 		return BadRequest.WrapErr(err)
 	}
-	ownerId := ctx.Get("student_id").(string) // 从JWT中获取学生ID
+	ownerId := ctx.Get(CtxKeyID).(string) // 从JWT中获取学生ID
 	item, err := database.GetLostAndFoundById(req.LostAndFoundId, ownerId)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -97,14 +100,6 @@ func (s *ExCourtServer) GetLostAndFound(ctx echo.Context) error {
 		return BadRequest.WrapErr(err)
 	}
 
-	// 校验分页参数
-	if req.PageNumber < 1 {
-		return BadRequest.WrapErr(errors.New("invalid page_number"))
-	}
-	if req.PageSize < 1 || req.PageSize > 50 {
-		return BadRequest.WrapErr(errors.New("invalid page_size"))
-	}
-
 	// 创建分页对象
 	pagination := database.Pagination{
 		Number: req.PageNumber,
@@ -112,12 +107,12 @@ func (s *ExCourtServer) GetLostAndFound(ctx echo.Context) error {
 	}
 
 	// 获取所有失物招领信息
-	items, total, err := database.GetAllLostAndFound(pagination)
-
+	items, total, err := database.FetchAllLostAndFound(database.FetchAllLostAndFoundReq{
+		Pagination: pagination,
+	})
 	if err != nil {
 		return InnerError.WrapErr(err)
 	}
-
 	// 构造响应
 	response := GetLostAndFoundResp{
 		Total: int(total),
@@ -133,7 +128,6 @@ func (s *ExCourtServer) GetLostAndFound(ctx echo.Context) error {
 			CreatedAt:   item.Model.UpdatedAt,
 		}
 	})
-
 	return w.JSONOK(response)
 }
 
@@ -146,14 +140,6 @@ func (s *ExCourtServer) GetLostAndFoundByOwnerId(ctx echo.Context) error {
 		return BadRequest.WrapErr(err)
 	}
 
-	// 校验分页参数
-	if req.PageNumber < 1 || req.PageNumber > 100 {
-		return BadRequest.WrapErr(errors.New("invalid page_number"))
-	}
-	if req.PageSize < 1 || req.PageSize > 50 {
-		return BadRequest.WrapErr(errors.New("invalid page_size"))
-	}
-
 	// 创建分页对象
 	pagination := database.Pagination{
 		Number: req.PageNumber,
@@ -161,15 +147,21 @@ func (s *ExCourtServer) GetLostAndFoundByOwnerId(ctx echo.Context) error {
 	}
 
 	// 从JWT中获取学生ID
-	ownerId := ctx.Get("student_id").(string) // 从JWT中获取学生ID
-	// 获取指定学生的失物招领信息
-	items, total, err := database.GetLostAndFoundByOwnerId(ownerId, pagination)
+	ownerId := ctx.Get(CtxKeyID).(string) // 从JWT中获取学生ID
+
+	items, total, err := database.FetchLostAndFoundByOwnerId(database.FetchLostAndFoundByIdReq{
+		OwnerId:    ownerId,
+		Pagination: pagination,
+	})
+
 	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return BadRequest.WrapErr(ErrStudentNotFound)
+		}
 		return InnerError.WrapErr(err)
 	}
 
-	// 构造响应
-	response := GetLostAndFoundResp{
+	response := GetLostAndFoundByOwnerIdResp{
 		Total: int(total),
 	}
 
