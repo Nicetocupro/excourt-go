@@ -5,7 +5,7 @@
     class="logo-image"></image>
   </view>
   <view class="input-group">
-    <input class="input-control" type="text" placeholder="请输入用户名" bindinput="bindUsernameInput" />
+    <input class="input-control" type="text" placeholder="请输入学号" bindinput="bindUsernameInput" />
   </view>
   <view class="input-group">
     <input class="input-control" type="password" placeholder="请输入密码" bindinput="bindPasswordInput" />

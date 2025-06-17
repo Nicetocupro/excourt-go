@@ -14,7 +14,8 @@ App({
     })
   },
   globalData: {
-    userInfo: null
+    userInfo: null,
+    apiUrl: 'http://127.0.0.1:12306/api/v1',
   },
   navFromIndex(e) {
     const data = e.currentTarget.dataset
