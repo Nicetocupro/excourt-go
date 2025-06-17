@@ -3,3 +3,5 @@ build/
 *.log
 log/
 
+project.private.config.json
+
