@@ -44,8 +44,8 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["UpdateStudentProfile"];
-        post?: never;
+        put?: never;
+        post: operations["UpdateStudentProfile"];
         delete?: never;
         options?: never;
         head?: never;
@@ -62,6 +62,166 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["ListCourts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/CreateChat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CreateChat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/DeleteChat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DeleteChat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/SendMessage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SendMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/GetChatList": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GetChatList"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/GetChatMessages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GetChatMessages"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/CreateLostAndFound": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CreateLostAndFound"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/DeleteLostAndFound": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DeleteLostAndFound"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/UpdateLostAndFound": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["UpdateLostAndFound"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/GetLostAndFound": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GetLostAndFound"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/GetLostAndFoundByOwnerId": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GetLostAndFoundByOwnerId"];
         delete?: never;
         options?: never;
         head?: never;
@@ -400,6 +560,179 @@ export interface components {
             /** @description 处理状态 */
             status: boolean;
         };
+        CreateChatReq: {
+            /** @description 学生学号 */
+            chatter1_id: string;
+            /** @description 好友学号 */
+            chatter2_id: string;
+        };
+        CreateChatResp: {
+            /** @description 聊天创建状态 */
+            status: boolean;
+        };
+        DeleteChatReq: {
+            /** @description 聊天ID */
+            chat_id: string;
+        };
+        DeleteChatResp: {
+            /** @description 聊天删除状态 */
+            status: boolean;
+        };
+        SendMessageReq: {
+            /** @description 聊天ID */
+            chat_id: string;
+            /** @description 发送者学号 */
+            sender_id: string;
+            /** @description 消息内容 */
+            content: string;
+            /** @description 消息类型（0: 文本, 1: 图片） */
+            content_type: number;
+        };
+        SendMessageResp: {
+            /** @description 消息发送状态 */
+            status: boolean;
+        };
+        GetChatListReq: {
+            /** @description 聊天者学号 */
+            chatter_id: string;
+            /** @description 页码 */
+            page_number: number;
+            /** @description 每页记录数 */
+            page_size: number;
+        };
+        ChatItem: {
+            /** @description 聊天ID */
+            chat_id: string;
+            /** @description 聊天者1学号 */
+            chatter1_id: string;
+            /** @description 聊天者2学号 */
+            chatter2_id: string;
+            /**
+             * Format: date-time
+             * @description 聊天时间戳
+             */
+            timestamp: string;
+        };
+        GetChatListResp: {
+            /** @description 总聊天数 */
+            total: number;
+            chats: components["schemas"]["ChatItem"][];
+        };
+        GetChatMessagesReq: {
+            /** @description 聊天ID */
+            chat_id: string;
+            /** @description 页码 */
+            page_number: number;
+            /** @description 每页记录数 */
+            page_size: number;
+        };
+        ChatMessageItem: {
+            /** @description 聊天ID */
+            chat_id: string;
+            /** @description 发送者学号 */
+            sender_id: string;
+            /** @description 消息内容 */
+            content: string;
+            /** @description 消息类型（0: 文本, 1: 图片） */
+            content_type: number;
+            /**
+             * Format: date-time
+             * @description 消息时间戳
+             */
+            timestamp: string;
+        };
+        GetChatMessagesResp: {
+            /** @description 总消息数 */
+            total: number;
+            messages: components["schemas"]["ChatMessageItem"][];
+        };
+        CreateLostAndFoundReq: {
+            /** @description 失物招领者学号 */
+            owner_id: string;
+            /** @description 失物招领标题 */
+            title: string;
+            /** @description 失物招领描述 */
+            description: string;
+            /** @description 联系方式 */
+            contact_info: string;
+            /** @description 图片名 */
+            image: string;
+        };
+        CreateLostAndFoundResp: {
+            /** @description 失物招领创建状态 */
+            status: boolean;
+        };
+        DeleteLostAndFoundReq: {
+            /** @description 失物招领ID */
+            lost_and_found_id: string;
+            /** @description 所有者学号 */
+            owner_id: string;
+        };
+        DeleteLostAndFoundResp: {
+            /** @description 失物招领删除状态 */
+            status: boolean;
+        };
+        UpdateLostAndFoundReq: {
+            /** @description 失物招领ID */
+            lost_and_found_id: string;
+            /** @description 所有者学号 */
+            owner_id: string;
+            /** @description 失物招领标题 */
+            title?: string;
+            /** @description 失物招领描述 */
+            description?: string;
+            /** @description 联系方式 */
+            contact_info?: string;
+            /** @description 图片名 */
+            image?: string;
+        };
+        UpdateLostAndFoundResp: {
+            /** @description 失物招领更新状态 */
+            status: boolean;
+        };
+        GetLostAndFoundReq: {
+            /** @description 页码 */
+            page_number: number;
+            /** @description 每页记录数 */
+            page_size: number;
+        };
+        LostAndFoundItem: {
+            /** @description 失物招领ID */
+            id: string;
+            /** @description 所有者学号 */
+            owner_id: string;
+            /** @description 失物招领标题 */
+            title: string;
+            /** @description 失物招领描述 */
+            description: string;
+            /** @description 联系方式 */
+            contact_info: string;
+            /** @description 图片名 */
+            image: string;
+            /**
+             * Format: date-time
+             * @description 创建时间
+             */
+            created_at: string;
+        };
+        GetLostAndFoundResp: {
+            /** @description 总记录数 */
+            total: number;
+            items: components["schemas"]["LostAndFoundItem"][];
+        };
+        GetLostAndFoundByOwnerIdReq: {
+            /** @description 所有者学号 */
+            owner_id: string;
+            /** @description 页码 */
+            page_number: number;
+            /** @description 每页记录数 */
+            page_size: number;
+        };
+        GetLostAndFoundByOwnerIdResp: {
+            /** @description 总记录数 */
+            total: number;
+            items: components["schemas"]["LostAndFoundItem"][];
+        };
     };
     responses: never;
     parameters: never;
@@ -508,6 +841,264 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CommonResponse"] & {
                         Data?: components["schemas"]["ListCourtsResp"];
+                    };
+                };
+            };
+        };
+    };
+    CreateChat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateChatReq"];
+            };
+        };
+        responses: {
+            /** @description 创建聊天成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommonResponse"] & {
+                        Data?: components["schemas"]["CreateChatResp"];
+                    };
+                };
+            };
+        };
+    };
+    DeleteChat: {
+        parameters: {
+            query: {
+                chat_id: components["schemas"]["DeleteChatReq"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 删除聊天成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommonResponse"] & {
+                        Data?: components["schemas"]["DeleteChatResp"];
+                    };
+                };
+            };
+        };
+    };
+    SendMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendMessageReq"];
+            };
+        };
+        responses: {
+            /** @description 发送消息成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommonResponse"] & {
+                        Data?: components["schemas"]["SendMessageResp"];
+                    };
+                };
+            };
+        };
+    };
+    GetChatList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GetChatListReq"];
+            };
+        };
+        responses: {
+            /** @description 获取聊天列表成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommonResponse"] & {
+                        Data?: components["schemas"]["GetChatListResp"];
+                    };
+                };
+            };
+        };
+    };
+    GetChatMessages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GetChatMessagesReq"];
+            };
+        };
+        responses: {
+            /** @description 获取聊天消息成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommonResponse"] & {
+                        Data?: components["schemas"]["GetChatMessagesResp"];
+                    };
+                };
+            };
+        };
+    };
+    CreateLostAndFound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateLostAndFoundReq"];
+            };
+        };
+        responses: {
+            /** @description 创建失物招领成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommonResponse"] & {
+                        Data?: components["schemas"]["CreateLostAndFoundResp"];
+                    };
+                };
+            };
+        };
+    };
+    DeleteLostAndFound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteLostAndFoundReq"];
+            };
+        };
+        responses: {
+            /** @description 删除失物招领成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommonResponse"] & {
+                        Data?: components["schemas"]["DeleteLostAndFoundResp"];
+                    };
+                };
+            };
+        };
+    };
+    UpdateLostAndFound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateLostAndFoundReq"];
+            };
+        };
+        responses: {
+            /** @description 更新失物招领成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommonResponse"] & {
+                        Data?: components["schemas"]["UpdateLostAndFoundResp"];
+                    };
+                };
+            };
+        };
+    };
+    GetLostAndFound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GetLostAndFoundReq"];
+            };
+        };
+        responses: {
+            /** @description 获取失物招领列表成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommonResponse"] & {
+                        Data?: components["schemas"]["GetLostAndFoundResp"];
+                    };
+                };
+            };
+        };
+    };
+    GetLostAndFoundByOwnerId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GetLostAndFoundByOwnerIdReq"];
+            };
+        };
+        responses: {
+            /** @description 获取失物招领详情成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommonResponse"] & {
+                        Data?: components["schemas"]["GetLostAndFoundByOwnerIdResp"];
                     };
                 };
             };

@@ -1,6 +1,12 @@
 <view class="container">
-  <text>学号: {{application.studentId}}</text>
-  <text>姓名: {{application.studentName}}</text>
-  <text>信誉分: {{application.creditScore}}</text>
-  <!-- 添加更多详细信息 -->
+  <text wx:if="{{isLoading}}">加载中...</text>
+  <text wx:if="{{error}}">{{error}}</text>
+  <block wx:else>
+    <text>申请ID: {{application.requestId}}</text>
+    <text>学号: {{application.studentId}}</text>
+    <text>姓名: {{application.studentName}}</text>
+    <text>状态: {{application.status}}</text>
+    <text>更新时间: {{application.updatedAt}}</text>
+    <!-- 添加更多详细信息 -->
+  </block>
 </view>

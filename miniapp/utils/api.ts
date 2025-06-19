@@ -27,8 +27,7 @@ export const request = <TResponseData, TRequestBody = any>(options: RequestOptio
             method: options.method,
             header: {
                 'Content-Type': 'application/json',
-                // 如果需要认证，可以在这里添加 token
-                // 'Authorization': `Bearer ${wx.getStorageSync('access_token')}`
+                'Authorization': `Bearer ${wx.getStorageSync('access_token')}`
             },
             data: options.data,
             success: (res: WechatMiniprogram.RequestSuccessCallbackResult) => {

@@ -125,44 +125,44 @@ Page({
   },
   
   saveUserInfo: function() {
-    console.log(this.data.student_id)
-    console.log(this.data.nickname)
-    console.log(this.data.profileurl)
-    console.log(this.data.levelIndex)
-    console.log(this.data.phone)
-    wx.request({
-      url: 'http://123.60.86.239:8000/student/update', // 替换后台API地址
-      method: 'POST',
-      data:{
-        search_id:this.data.student_id,
-        nickname:this.data.nickname,
-        profileurl:this.data.profileurl,
-        level:this.data.levelIndex,
-        phone:this.data.phone
-      },
-      success: (res) => {
-        if (res.data.status=='success') {
-          console.log(res.data)
-          wx.showToast({
-            title: res.data.message,
-            icon: 'success',
-            duration: 2000});
-        }else {
+    wx.showLoading({ title: '保存中', mask: true });
+    const { nickname, phone, levelIndex } = this.data;
+  
+    // 构建请求体
+    const updateData = {
+      nickname,
+      phone,
+      // 注意：levelIndex 没有字段映射，请确认后端是否支持该字段
+    };
+  
+    // 使用 UpdateStudentProfile 接口
+    import('../../utils/api').then(({ request }) => {
+      request({
+        urlPath: '/UpdateStudentProfile',
+        method: 'PUT',
+        data: updateData
+      }).then(res => {
+        if (res.ecode === 0) {
+          wx.showToast({ title: '保存成功', icon: 'success' });
+        } else {
           wx.showModal({
             title: '更新失败',
-            content: res.data.message || '未知错误',
+            content: res.msg || '未知错误',
             showCancel: false
-        });
+          });
         }
-      },
-      fail: (err) => {
+      }).catch(err => {
         wx.showModal({
           title: '网络错误',
           content: '无法连接到服务器，请稍后重试',
-          showCancel: false});
-      }
+          showCancel: false
+        });
+      }).finally(() => {
+        wx.hideLoading();
+      });
     });
   },
+  
   getUrl(){
     console.log(this.data.student_id)
           wx.request({

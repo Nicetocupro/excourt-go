@@ -1,16 +1,17 @@
+const { request } = require('../../utils/api');
+
 Page({
   data: {
     Student_id: '',
-    exCourtRequests: [], // 保存换场申请的记录
+    exCourtRequests: [],
   },
 
-  onLoad: function() {
+  onLoad() {
     wx.getStorage({
       key: 'student_id',
       success: (res) => {
         this.setData({ Student_id: res.data });
         this.loadExCourtRequests();
-        console.log(this.data.exCourtRequests)
       },
       fail: () => {
         wx.showToast({
@@ -21,221 +22,169 @@ Page({
     });
   },
 
-  loadExCourtRequests: function() {
+  async loadExCourtRequests() {
     if (!this.data.Student_id) {
-      wx.showToast({
-        title: '用户ID不存在',
-        icon: 'none'
-      });
+      wx.showToast({ title: '用户ID不存在', icon: 'none' });
       return;
     }
-  
-    wx.request({
-      url: 'http://123.60.86.239:8000/exchangecourt/get_response_records_by_student',
-      method: 'POST',
-      data: { student_id: this.data.Student_id },
-      success: (res) => {
-        if (res.data.status === 'success') {
-          console.log(res)
-          console.log(res.data.data)
-          const requests = res.data.data.map(item => {
-            // 根据状态设置颜色
-            let statusColor = '#FFFFFF'; // 默认白色
-            if (item.exchange_state === 'exchanged') {
-              statusColor = '#D4EDDA'; // 绿色
-            } else if (item.exchange_state === 'retrieved') {
-              statusColor = '#F8D7DA'; // 红色
-            } else if (item.exchange_state === 'not_responsed') {
-              statusColor = '#FFF3CD'; // 黄色
-            }
 
-            return {
-              exchange_responser_court_id: item.exchange_responser_court_id,
-              exchange_uploader_court_id: item.exchange_uploader_court_id,
-              Student_credit: item.responser_info.credit,
-              Student_name: item.responser_info.name,
-              exchange_responser_id: item.exchange_responser_id,
-              statusColor: statusColor, // 添加状态颜色
-              showOptions: false
-            };
-          });
-          console.log(requests)
-          this.setData({
-            exCourtRequests: requests
-          });
-        } else {
-          wx.showToast({
-            title: res.data.message || '没有找到送场申请记录',
-            icon: 'none'
-          });
+    try {
+      const res = await request({
+        urlPath: '/ListCourtRequest',
+        method: 'POST',
+        data: {
+          page_number: 1,
+          page_size: 100,
+          from_self: true,
+          status: ['Pending']
         }
-      },
-      fail: (err) => {
-        console.error('Request failed:', err);
-        wx.showToast({
-          title: '请求失败，请稍后重试',
-          icon: 'none'
+      });
+
+      if (res.ecode === 0 && res.Data?.requests) {
+        const requests = res.Data.requests.map(item => {
+          let statusColor = '#FFFFFF';
+          if (item.status === 'Accepted') statusColor = '#D4EDDA';
+          else if (item.status === 'Rejected') statusColor = '#F8D7DA';
+          else if (item.status === 'Pending') statusColor = '#FFF3CD';
+
+          return {
+            exchange_uploader_court_id: item.from_court_id,
+            exchange_responser_court_id: item.ex_court_id,
+            exchange_responser_id: item.from_stu_id,
+            Student_name: '', // 需要后端提供名字字段
+            Student_credit: '', // 需要后端提供信用分字段
+            statusColor,
+            showOptions: false
+          };
         });
+
+        this.setData({ exCourtRequests: requests });
+      } else {
+        wx.showToast({ title: res.msg || '没有找到换场申请记录', icon: 'none' });
       }
-    });
+    } catch (err) {
+      console.error('请求失败:', err);
+      wx.showToast({ title: '请求失败，请稍后再试', icon: 'none' });
+    }
   },
 
-  // 显示或隐藏操作按钮
-  toggleOptions: function(e) {
-    const exchange_uploader_court_id = e.currentTarget.dataset.exchange_uploader_court_id;
-    const exchange_responser_court_id = e.currentTarget.dataset.exchange_responser_court_id
+  toggleOptions(e) {
+    const id = e.currentTarget.dataset.exchange_uploader_court_id;
+    const resId = e.currentTarget.dataset.exchange_responser_court_id;
+
     const updatedRequests = this.data.exCourtRequests.map(item => {
-      if (item.exchange_uploader_court_id === exchange_uploader_court_id && item.exchange_responser_court_id === exchange_responser_court_id) {
-        console.log('显示')
-        return { ...item, showOptions: !item.showOptions };  // 切换当前项的操作按钮显示状态
+      if (
+        item.exchange_uploader_court_id === id &&
+        item.exchange_responser_court_id === resId
+      ) {
+        return { ...item, showOptions: !item.showOptions };
       }
       return item;
     });
-    this.setData({
-      exCourtRequests: updatedRequests
-    });
+
+    this.setData({ exCourtRequests: updatedRequests });
   },
 
-  // 同意申请
-  acceptRequest: function(e) {
-    console.log(e.currentTarget.dataset)
-    const exchange_uploader_court_id = e.currentTarget.dataset.exchange_uploader_court_id;
-    const exchange_responser_court_id = e.currentTarget.dataset.exchange_responser_court_id
+  async acceptRequest(e) {
+    const {
+      exchange_uploader_court_id,
+      exchange_responser_court_id,
+      exchange_responser_id
+    } = e.currentTarget.dataset;
 
-    const request = this.data.exCourtRequests.find(item => item.exchange_uploader_court_id === exchange_uploader_court_id && item.exchange_responser_court_id === exchange_responser_court_id);  // 找到对应的请求记录
-    if (!request) {
-      wx.showToast({
-        title: '请求记录未找到',
-        icon: 'none'
-      });
-      return;
-    }
-    
-    const exchange_responser_id = e.currentTarget.dataset.exchange_responser_id
-
-    console.log(this.data.Student_id)
-    console.log(exchange_responser_id)
-    console.log(exchange_uploader_court_id)
-    console.log(exchange_responser_court_id)
-    wx.request({
-      url: 'http://123.60.86.239:8000/exchangecourt/complete_exchange',  // 发送同意请求的API
-      method: 'POST',
-      data: { 
-        Exchange_uploader_court_id: exchange_uploader_court_id,
-        Exchange_responser_court_id: exchange_responser_court_id,
-        Exchange_uploader_id: this.data.Student_id, 
-        Exchange_responser_id: exchange_responser_id
-      },
-      success: (res) => {
-        if (res.data.status === 'success') {
-          this.loadExCourtRequests();  // 重新加载数据
-          wx.showToast({
-            title: '已同意申请',
-            icon: 'success'
-          });
-        } else {
-          wx.showToast({
-            title: res.data.message || '操作失败',
-            icon: 'none'
-          });
+    try {
+      const res = await request({
+        urlPath: '/RespondExCourtRequest',
+        method: 'POST',
+        data: {
+          excourt_request_id: `${exchange_uploader_court_id}-${exchange_responser_court_id}`, // 模拟 request_id
+          accept: true
         }
-      },
-      fail: (err) => {
-        console.error('Failed to accept request:', err);
-        wx.showToast({
-          title: '操作失败，请稍后重试',
-          icon: 'none'
-        });
-      }
-    });
-  },
-
-  // 拒绝申请
-  rejectRequest: function(e) {
-    const exchange_uploader_court_id = e.currentTarget.dataset.exchange_uploader_court_id;
-    const exchange_responser_court_id = e.currentTarget.dataset.exchange_responser_court_id
-    const exchange_responser_id = e.currentTarget.dataset.exchange_responser_id
-
-    const request = this.data.exCourtRequests.find(item => item.exchange_uploader_court_id === exchange_uploader_court_id && item.exchange_responser_court_id === exchange_responser_court_id);  // 找到对应的请求记录
-    if (!request) {
-      wx.showToast({
-        title: '请求记录未找到',
-        icon: 'none'
       });
-      return;
-    }
 
-
-    wx.request({
-      url: 'http://123.60.86.239:8000/exchangecourt/refuse',  // 发送拒绝请求的API
-      method: 'POST',
-      data: { 
-        Exchange_uploader_court_id: exchange_uploader_court_id,
-        Exchange_responser_court_id: exchange_responser_court_id,
-        Exchange_uploader_id: this.data.Student_id, 
-        Exchange_responser_id: exchange_responser_id
-      },
-      success: (res) => {
-        if (res.data.status === 'success') {
-          this.loadExCourtRequests();  // 重新加载数据
-          wx.showToast({
-            title: '已拒绝申请',
-            icon: 'success'
-          });
-        } else {
-          wx.showToast({
-            title: res.data.message || '操作失败',
-            icon: 'none'
-          });
-        }
-      },
-      fail: (err) => {
-        console.error('Failed to reject request:', err);
-        wx.showToast({
-          title: '操作失败，请稍后重试',
-          icon: 'none'
-        });
+      if (res.ecode === 0) {
+        wx.showToast({ title: '已同意申请', icon: 'success' });
+        this.loadExCourtRequests();
+      } else {
+        wx.showToast({ title: res.msg || '操作失败', icon: 'none' });
       }
-    });
+    } catch (err) {
+      console.error('同意失败:', err);
+      wx.showToast({ title: '操作失败，请稍后再试', icon: 'none' });
+    }
   },
-  goToChat: function (e) {
-    const exchange_uploader_court_id = e.currentTarget.dataset.exchange_uploader_court_id;
-    const exchange_responser_court_id = e.currentTarget.dataset.exchange_responser_court_id
-    const exchange_responser_id = e.currentTarget.dataset.exchange_responser_id
 
-    // 学生存在，发送消息
-    wx.request({
-      url: 'http://123.60.86.239:8000/chat/send',
-      method: 'POST',
-      header: {
-          'Content-Type': 'application/json',
-      },
-      data: {
-          Sender_id: this.data.Student_id,
-          Receiver_id: exchange_responser_id,
-          Message_sent: '球友你好！听说你想要用' + exchange_responser_court_id + '场地和我交换' + exchange_uploader_court_id ,
-      },
-      success: (sendRes) => {
-          if (sendRes.data.status === 'success') {
-              // 跳转到聊天页面并传递参数
-              wx.navigateTo({
-                url: `/pages/5-conversation/conversation?sender_id=${this.data.Student_id}&receiver_id=${exchange_responser_id}`,
-              });
-          } else {
-              wx.showToast({
-                  title: sendRes.data.message || '消息发送失败',
-                  icon: 'none',
-              });
+  async rejectRequest(e) {
+    const {
+      exchange_uploader_court_id,
+      exchange_responser_court_id,
+      exchange_responser_id
+    } = e.currentTarget.dataset;
+
+    try {
+      const res = await request({
+        urlPath: '/RespondExCourtRequest',
+        method: 'POST',
+        data: {
+          excourt_request_id: `${exchange_uploader_court_id}-${exchange_responser_court_id}`, // 模拟 request_id
+          accept: false
+        }
+      });
+
+      if (res.ecode === 0) {
+        wx.showToast({ title: '已拒绝申请', icon: 'success' });
+        this.loadExCourtRequests();
+      } else {
+        wx.showToast({ title: res.msg || '操作失败', icon: 'none' });
+      }
+    } catch (err) {
+      console.error('拒绝失败:', err);
+      wx.showToast({ title: '操作失败，请稍后再试', icon: 'none' });
+    }
+  },
+
+  async goToChat(e) {
+    const {
+      exchange_responser_id
+    } = e.currentTarget.dataset;
+
+    try {
+      // 创建聊天会话
+      const createRes = await request({
+        urlPath: '/CreateChat',
+        method: 'POST',
+        data: {
+          chatter1_id: this.data.Student_id,
+          chatter2_id: exchange_responser_id
+        }
+      });
+
+      if (createRes.ecode === 0 && createRes.Data?.status) {
+        // 发送初始消息
+        const sendRes = await request({
+          urlPath: '/SendMessage',
+          method: 'POST',
+          data: {
+            chat_id: `${this.data.Student_id}-${exchange_responser_id}`,
+            sender_id: this.data.Student_id,
+            content: `你好！听说你想用场地${e.currentTarget.dataset.exchange_responser_court_id}交换我的${e.currentTarget.dataset.exchange_uploader_court_id}？`,
+            content_type: 0
           }
-      },
-      fail: () => {
-          wx.showToast({
-              title: '发送消息请求失败',
-              icon: 'none',
+        });
+
+        if (sendRes.ecode === 0 && sendRes.Data?.status) {
+          wx.navigateTo({
+            url: `/pages/5-conversation/conversation?sender_id=${this.data.Student_id}&receiver_id=${exchange_responser_id}`
           });
-      },
-  });
+        } else {
+          wx.showToast({ title: '消息发送失败', icon: 'none' });
+        }
+      } else {
+        wx.showToast({ title: '无法创建聊天', icon: 'none' });
+      }
+    } catch (err) {
+      console.error('发送消息失败:', err);
+      wx.showToast({ title: '发送消息请求失败', icon: 'none' });
+    }
   }
-
-
 });

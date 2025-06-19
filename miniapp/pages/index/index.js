@@ -92,10 +92,10 @@ Page({
       this.updateTime();
       setInterval(this.updateTime, 1000);
       this.setData({
-        greeting: this.getGreeting() // 设置问候语
+        greeting: this.getGreeting()
       });
-      //this.fetchLostAndFoundItems(); 
-      this.getNameId()
+      this.getNameId();
+      this.fetchLostAndFoundItems(); // 替换为你自己的接口调用
     },
     getNameId(){
       wx.getStorage({key: 'student_id',success: (res) => {
@@ -116,21 +116,28 @@ Page({
         currentTime: `${hours}:${minutes}:${seconds}`
       });
     },
-    fetchLostAndFoundItems() {
-      wx.request({
-        url: 'https://example.com/api/lost-and-found', // 替换后台API地址
-        method: 'GET',
-        success: (res) => {
-          if (res.data && res.data.items) {
-            this.setData({
-              lostAndFoundItems: res.data.items
-            });
+    async fetchLostAndFoundItems() {
+      try {
+        const res = await request({
+          urlPath: '/GetLostAndFound',
+          method: 'POST',
+          data: {
+            page_number: 1,
+            page_size: 10
           }
-        },
-        fail: (err) => {
-          console.error("Failed to fetch lost and found items:", err);
+        });
+  
+        if (res.ecode === 0 && res.Data?.items) {
+          this.setData({
+            lostAndFoundItems: res.Data.items
+          });
+        } else {
+          wx.showToast({ title: '获取失物招领失败', icon: 'none' });
         }
-      });
+      } catch (err) {
+        console.error("获取失物招领失败:", err);
+        wx.showToast({ title: '网络错误，请稍后再试', icon: 'none' });
+      }
     },
     onInput: function(e) {
       this.setData({

@@ -13,5 +13,5 @@ docker-compose -f docker-compose.dev.yaml up -d
 ```shell
 # example
 npm install openapi-typescript
-npx openapi-typescript schema/v1/openapi.yaml --output ./miniapp_pages/api-types.ts
+npx openapi-typescript schema/v1/openapi.yaml --output ./miniapp/utils/api-types.ts
 ```

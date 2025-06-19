@@ -1,4 +1,5 @@
-const app = getApp();
+// pages/contact-list/contact-list.js
+const { request } = require('../../utils/api');
 
 Page({
   data: {
@@ -22,58 +23,76 @@ Page({
   },
 
   getFriendList() {
-    wx.request({
-      url: 'http://123.60.86.239:8000/chat/contacts',
+    request({
+      urlPath: '/GetChatList', // 使用 OpenAPI 定义路径
       method: 'POST',
-      header: {
-        'Content-Type': 'application/json',
-      },
       data: {
-        student_id: this.data.account_id,
+        chatter_id: this.data.account_id, // 根据接口定义字段名调整
+        page_number: 1,
+        page_size: 100,
       },
-      success: (res) => {
-        if (res.data.status === 'success') {
+    })
+      .then((res) => {
+        if (res.ecode === 0 && res.Data) {
+          const contacts = res.Data.chats.map(chat => ({
+            student_id: chat.chatter1_id === this.data.account_id
+              ? chat.chatter2_id
+              : chat.chatter1_id,
+            name: chat.nickname || '未知用户', // 假设从 res.Data 获取昵称
+            profileurl: ''
+          }));
           this.setData({
-            my_contacts: res.data.data,
-            filtered_contacts: res.data.data, // 初始化过滤列表
+            my_contacts: contacts,
+            filtered_contacts: contacts
           });
-          this.getUrl()
+          this.getUrl();
         } else {
           wx.showToast({
-            title: res.data.message || '获取联系人失败',
-            icon: 'none',
+            title: res.msg || '获取联系人失败',
+            icon: 'none'
           });
         }
-      },
-      fail: () => {
+      })
+      .catch((err) => {
+        console.error('获取联系人失败:', err);
         wx.showToast({
-          title: '请求失败',
-          icon: 'none',
+          title: '请求失败，请稍后再试',
+          icon: 'none'
         });
-      },
-    });
+      });
   },
-  getUrl(){
-    const cont = this.data.my_contacts
-    for(let i=0;i<cont.length;i++){
-      wx.request({
-                url: 'http://123.60.86.239:8000/upload/find_profile',
-                method:'POST',
-                data:{student_id:cont[i].student_id.toString()+'.png'},
-                success:(res)=>{
-                  if(res.statusCode==200){cont[i].profileurl=res.data.imageUrl}
-                },
-                fail:(err)=>{console.error("Failed to fetch lost and found items:", err);}
-              })
-    }
-    this.setData({my_contacts:cont,filtered_contacts:cont})
+
+  getUrl() {
+    const cont = [...this.data.my_contacts];
+    Promise.all(
+      cont.map((item, index) =>
+        request({
+          urlPath: '/GetProfileUrl', // 假设存在一个用于获取头像的接口
+          method: 'POST',
+          data: {
+            student_id: item.student_id
+          }
+        }).catch(() => null)
+      )
+    ).then((results) => {
+      results.forEach((res, index) => {
+        if (res?.ecode === 0 && res.Data?.profile_url) {
+          cont[index].profileurl = res.Data.profile_url;
+        }
+      });
+      this.setData({ my_contacts: cont, filtered_contacts: cont });
+    });
   },
 
   startChat(e) {
     const index = e.currentTarget.dataset.index;
     const stuid = this.data.filtered_contacts[index].student_id;
     wx.navigateTo({
-      url: '/pages/5-conversation/conversation?sender_id=' + this.data.account_id + '&receiver_id=' + stuid,
+      url:
+        '/pages/5-conversation/conversation?sender_id=' +
+        this.data.account_id +
+        '&receiver_id=' +
+        stuid
     });
   },
 
@@ -84,85 +103,67 @@ Page({
       searchQuery: query,
       filtered_contacts: this.data.my_contacts.filter((friend) =>
         friend.name.toLowerCase().includes(query)
-      ),
+      )
     });
   },
 
   createChat() {
     wx.showModal({
-        title: '创建聊天',
-        placeholderText: '请输入学号',
-        editable: true,
-        success: (res) => {
-            if (res.confirm && res.content.trim()) {
-                const newStudentId = parseInt(res.content.trim(), 10);
-                // 调用后端接口检查学生是否存在
-                wx.request({
-                    url: 'http://123.60.86.239:8000/student/find',
-                    method: 'POST',
-                    header: {
-                        'Content-Type': 'application/json',
-                    },
-                    data: {
-                        search_id: newStudentId,
-                    },
-                    success: (checkRes) => {
-                        if (checkRes.data.status === 'success') {
-                            // 学生存在，发送消息
-                            wx.request({
-                                url: 'http://123.60.86.239:8000/chat/send',
-                                method: 'POST',
-                                header: {
-                                    'Content-Type': 'application/json',
-                                },
-                                data: {
-                                    Sender_id: this.data.account_id,
-                                    Receiver_id: newStudentId,
-                                    Message_sent: '球友你好！',
-                                },
-                                success: (sendRes) => {
-                                    if (sendRes.data.status === 'success') {
-                                        // 消息发送成功，跳转到聊天界面
-                                        wx.showToast({
-                                          title: sendRes.data.message || '聊天添加成功！',
-                                          icon: 'none',
-                                        });
-                                        wx.navigateTo({
-                                            url: '/pages/5-conversation/conversation?sender_id='+ this.data.account_id + '&receiver_id=' + newStudentId,
-                                        },
-                                        );
-                                    } else {
-                                        wx.showToast({
-                                            title: sendRes.data.message || '消息发送失败',
-                                            icon: 'none',
-                                        });
-                                    }
-                                },
-                                fail: () => {
-                                    wx.showToast({
-                                        title: '发送消息请求失败',
-                                        icon: 'none',
-                                    });
-                                },
-                            });
-                        } else {
-                            // 学生不存在，提示用户
-                            wx.showToast({
-                                title: '学生不存在，请检查学号',
-                                icon: 'none',
-                            });
-                        }
-                    },
-                    fail: () => {
-                        wx.showToast({
-                            title: '检查学生请求失败',
-                            icon: 'none',
-                        });
-                    },
-                });
+      title: '创建聊天',
+      placeholderText: '请输入学号',
+      editable: true,
+      success: (res) => {
+        if (res.confirm && res.content.trim()) {
+          const newStudentId = parseInt(res.content.trim(), 10);
+
+          // 创建聊天会话
+          request({
+            urlPath: '/CreateChat',
+            method: 'POST',
+            data: {
+              chatter1_id: this.data.account_id,
+              chatter2_id: newStudentId
             }
-        },
+          })
+            .then((chatRes) => {
+              if (chatRes.ecode === 0 && chatRes.Data?.status) {
+                // 发送初始消息
+                return request({
+                  urlPath: '/SendMessage',
+                  method: 'POST',
+                  data: {
+                    chat_id: chatRes.Data.chat_id, // 假设返回了 chat_id
+                    sender_id: this.data.account_id,
+                    content: '球友你好！',
+                    content_type: 0
+                  }
+                });
+              } else {
+                throw new Error(chatRes.msg || '创建聊天失败');
+              }
+            })
+            .then(() => {
+              wx.showToast({
+                title: '聊天添加成功！',
+                icon: 'none'
+              });
+              wx.navigateTo({
+                url:
+                  '/pages/5-conversation/conversation?sender_id=' +
+                  this.data.account_id +
+                  '&receiver_id=' +
+                  newStudentId
+              });
+            })
+            .catch((err) => {
+              console.error('创建聊天或发送消息失败:', err);
+              wx.showToast({
+                title: '操作失败：' + (err.message || '请稍后再试'),
+                icon: 'none'
+              });
+            });
+        }
+      }
     });
   }
-
 });

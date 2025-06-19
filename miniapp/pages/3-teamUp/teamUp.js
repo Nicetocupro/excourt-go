@@ -1,4 +1,6 @@
 // pages/teamUp/teamUp.js
+const { request } = require('../../utils/api.js');
+
 Page({
   data: {
     uploader_id: '',
@@ -15,13 +17,13 @@ Page({
     console.log(this.data.courtId);
   },
 
-  publishCourt: function() {
+  publishCourt: function () {
     wx.navigateTo({
       url: `/pages/3-publishCourt/publishCourt?courtId=${this.data.courtId}&timeId=${this.data.timeId}&dateString=${encodeURIComponent(this.data.dateString)}`
     });
   },
 
-  applyCourt: function() {
+  applyCourt: function () {
     wx.showModal({
       title: '确认操作',
       content: '您确定要发布换场吗？',
@@ -42,7 +44,7 @@ Page({
     });
   },
 
-  offerCourts: function() {
+  offerCourts: function () {
     wx.showModal({
       title: '确认操作',
       content: '您确定要发布送场吗？',
@@ -63,123 +65,100 @@ Page({
     });
   },
 
-  publishCourtChange: function () {
-    console.log('发布换场操作执行中...');
-    wx.getStorage({
-      key: 'student_id',
-      success: (storageRes) => {
-        this.data.uploader_id = storageRes.data;
-        console.log(this.data.uploader_id);
-        console.log(this.data.courtId);
+  async publishCourtChange() {
+    try {
+      const storageRes = await wx.getStorageSync({ key: 'student_id' });
+      const uploader_id = storageRes.data;
+      console.log('学生ID:', uploader_id);
+      console.log('场地ID:', this.data.courtId);
 
-        wx.request({
-          url: 'http://123.60.86.239:8000/exchangecourt/upload',
-          method: 'POST',
-          data: {
-            Exchange_uploader_id: this.data.uploader_id,
-            Exchange_uploaded_court_id: this.data.courtId
-          },
-          success: (apiRes) => {
-            if (apiRes.statusCode === 402) {
-              wx.showToast({
-                title: '您已发布过该场地的上传请求',
-                icon: 'none',
-                duration: 2000
-              });
-            } else if (apiRes.statusCode === 201) {
-              wx.showToast({
-                title: '换场请求已发起',
-                icon: 'success',
-                duration: 2000
-              });
-              console.log('换场成功，场地ID:', this.data.courtId);
-            } else {
-              wx.showToast({
-                title: apiRes.data.message || '换场请求失败',
-                icon: 'none'
-              });
-            }
-          },
-          fail: (err) => {
-            wx.showToast({
-              title: '网络错误，请稍后再试',
-              icon: 'none'
-            });
-            console.error('请求失败:', err);
-          }
-        });
-      },
-      fail: () => {
+      const res = await request({
+        urlPath: '/ExchangeCourt', // 对应 OpenAPI 中的 /ExchangeCourt
+        method: 'POST',
+        data: {
+          ex_court_id: this.data.courtId, // 交换的场地ID
+          court_id: this.data.courtId    // 用于交换的场地ID（示例中假设为相同ID）
+        }
+      });
+
+      if (res.ecode === 0) {
         wx.showToast({
-          title: '用户未登录，请重新登录',
+          title: '换场请求已发起',
+          icon: 'success',
+          duration: 2000
+        });
+        console.log('换场成功，场地ID:', this.data.courtId);
+      } else if (res.ecode === 400) {
+        wx.showToast({
+          title: '您已发布过该场地的上传请求',
+          icon: 'none',
+          duration: 2000
+        });
+      } else {
+        wx.showToast({
+          title: res.msg || '换场请求失败',
           icon: 'none'
         });
       }
-    });
+    } catch (err) {
+      wx.showToast({
+        title: '网络错误，请稍后再试',
+        icon: 'none'
+      });
+      console.error('请求失败:', err);
+    }
   },
 
-  offerCourt: function () {
-    console.log('发布送场操作执行中...');
-    wx.getStorage({
-      key: 'student_id',
-      success: (storageRes) => {
-        this.data.uploader_id = storageRes.data;
-        console.log(this.data.uploader_id);
-        console.log(this.data.courtId);
+  async offerCourt() {
+    try {
+      const storageRes = await wx.getStorageSync({ key: 'student_id' });
+      const uploader_id = storageRes.data;
+      console.log('学生ID:', uploader_id);
+      console.log('场地ID:', this.data.courtId);
 
-        wx.request({
-          url: 'http://123.60.86.239:8000/offercourt/upload',
-          method: 'POST',
-          data: {
-            my_id: this.data.uploader_id,
-            court_id: this.data.courtId
-          },
-          success: (apiRes) => {
-            if (apiRes.statusCode === 402) {
-              wx.showToast({
-                title: '您已发布过该场地的上传请求',
-                icon: 'none',
-                duration: 2000
-              });
-            } else if (apiRes.statusCode === 201) {
-              wx.showToast({
-                title: '送场请求已发起',
-                icon: 'success',
-                duration: 2000
-              });
-              console.log('送场成功，场地ID:', this.data.courtId);
-            } else {
-              wx.showToast({
-                title: apiRes.data.message || '送场请求失败',
-                icon: 'none'
-              });
-            }
-          },
-          fail: (err) => {
-            wx.showToast({
-              title: '网络错误，请稍后再试',
-              icon: 'none'
-            });
-            console.error('请求失败:', err);
-          }
-        });
-      },
-      fail: () => {
+      const res = await request({
+        urlPath: '/GrabForSendCourt', // 对应 OpenAPI 中的 /GrabForSendCourt
+        method: 'POST',
+        data: {
+          court_id: this.data.courtId // 要获取的赠送场地ID
+        }
+      });
+
+      if (res.ecode === 0) {
         wx.showToast({
-          title: '用户未登录，请重新登录',
+          title: '送场请求已发起',
+          icon: 'success',
+          duration: 2000
+        });
+        console.log('送场成功，场地ID:', this.data.courtId);
+      } else if (res.ecode === 400) {
+        wx.showToast({
+          title: '您已发布过该场地的上传请求',
+          icon: 'none',
+          duration: 2000
+        });
+      } else {
+        wx.showToast({
+          title: res.msg || '送场请求失败',
           icon: 'none'
         });
       }
-    });
+    } catch (err) {
+      wx.showToast({
+        title: '网络错误，请稍后再试',
+        icon: 'none'
+      });
+      console.error('请求失败:', err);
+    }
   },
 
-  handleCourts: function() {
+  handleCourts: function () {
     wx.navigateTo({
       url: `/pages/3-handleCourts/handleCourts?courtId=${this.data.courtId}&timeId=${this.data.timeId}&dateString=${encodeURIComponent(this.data.dateString)}`
     });
   },
 
-  evaluateTeam: function() {
+  evaluateTeam: function () {
     wx.showModal({
       title: '撤销预约',
       content: '是否撤销预约？',
@@ -199,7 +178,7 @@ Page({
     });
   },
 
-  evaluate: function() {
+  evaluate: function () {
     wx.navigateTo({
       url: `/pages/evaluate/evaluate?courtId=${this.data.courtId}&timeId=${this.data.timeId}&dateString=${encodeURIComponent(this.data.dateString)}`
     });
