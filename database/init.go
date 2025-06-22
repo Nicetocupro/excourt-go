@@ -47,6 +47,9 @@ func init() {
 		&CourtRecord{},
 		&CourtExchangeRequest{},
 		&CourtOfferRequest{},
+		&Chat{},
+		&Message{},
+		&LostAndFound{},
 	)
 	if err != nil {
 		log.Fatal(err)
