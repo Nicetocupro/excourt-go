@@ -1,6 +1,6 @@
 module excourt
 
-go 1.24.4
+go 1.24.0
 
 tool github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen
 
