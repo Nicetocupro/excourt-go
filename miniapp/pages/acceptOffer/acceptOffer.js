@@ -1,173 +1,143 @@
+// pages/accept-offer/accept-offer.js
 Page({
   data: {
-    schoolname: '',
-    courtname: '',
-    date: '',
-    ownername: '',
-    timeslot: '',
-    timeid: 0,
-    uploader_id: '',
-    courtid: '',
-    my_id: ''
+    // 场地信息
+    courtInfo: {
+      id: '',           // 场地ID (court-2023-06-15-8-1)
+      name: '',         // 场地名称
+      date: '',         // 格式化后的日期 (2023年06月15日)
+      timeSlot: '',      // 时间段 (9:00 - 10:00)
+      ownerName: '',     // 拥有者姓名
+      school: ''         // 学校
+    },
+    // 用户信息
+    userInfo: {
+      myId: '',         // 当前用户ID
+      ownerId: ''       // 场地拥有者ID
+    },
+    loading: false      // 加载状态
   },
 
-  onLoad(options) {
-    const startHour = Number(options.timeid) + 9;
-    const endHour = startHour + 1;
-    const timeslot = `${startHour}:00 - ${endHour}:00`;
-    wx.getStorage({
-      key: 'student_id',  // 获取存储的 student_id
-      success: (res) => {
-        console.log(res.data);
-        this.setData({ my_id: res.data });  // 存储 student_id
-        // 使用 setData 更新页面的数据状态
-        this.setData({
-          courtname: options.courtname || '',
-          date: options.date || '',
-          ownername: options.ownername,
-          schoolname: options.schoolname || '',
-          timeslot: timeslot || '',
-          timeid: Number(options.timeid),
-          courtid: options.courtid
-        });
+  async onLoad(options) {
+    try {
+      // 1. 获取本地存储的用户ID
+      const myId = wx.getStorageSync('student_id');
+      if (!myId) throw new Error('未登录');
 
-        // 获取uploader_id（假设是通过court_id从后端获取）
-        this.getUploaderId();
-        console.log(this.data);
-        const list = this.data.courtid.split('-')
-        this.setData({
-          date: list[1] + '年' + list[2] + '月' + list[3] + '日',
-        });
-      },
-      fail: () => {
-        wx.showToast({
-          title: '未找到用户信息，请重新登录',
-          icon: 'none',
-          duration: 2000
-        });
-      }
-    });
-  },
+      // 2. 解析路由参数
+      this.parseRouteParams(options, myId);
 
-  // 获取对应 courtid 的 uploader_id
-  getUploaderId() {
-    // 向后端请求获取 uploader_id
-    wx.request({
-      url: 'http://123.60.86.239:8000/offercourt/get_uploader_id',  // 替换成实际的获取 uploader_id 的 API 地址
-      method: 'POST',
-      data: {
-        court_id: this.data.courtid  // 传递 court_id 给后端
-      },
-      header: {
-        'Content-Type': 'application/json'
-      },
-      success: (res) => {  // 使用箭头函数，确保 this 指向当前页面实例
-        console.log(res)
-        if (res.data.status === 'success') {
-          console.log(res.data.data.uploader_id);
-          // 获取上传者ID并保存
-          this.setData({
-            uploader_id: res.data.data.uploader_id
-          });
-          // 然后调用函数响应换场请求
-          this.respondToExchange();
-        } else {
-          wx.showToast({
-            title: '获取上传者ID失败',
-            icon: 'none'
-          });
-        }
-      },
-      fail: () => {
-        wx.showToast({
-          title: '网络请求失败',
-          icon: 'none'
-        });
-      }
-    });
-  },
-
-  // 响应换场请求
-  respondToExchange() {
-    var my_id = this.data.my_id;
-    console.log(my_id);
-    console.log(this.data.courtid);
-    if (!my_id) {
-      wx.showToast({
-        title: '缺少必要参数',
-        icon: 'none'
-      });
-      return;
+      // 3. 获取场地拥有者信息
+      await this.fetchCourtOwner();
+      
+    } catch (err) {
+      wx.showToast({ title: err.message || '初始化失败', icon: 'none' });
     }
+  },
 
-    // 调用后端接口响应换场请求
-    wx.request({
-      url: 'http://123.60.86.239:8000/offercourt/record', // 后端 API 地址
-      method: 'POST',
-      data: {
-        my_id: my_id,  // 响应者学号
-        court_id: this.data.courtid  // 送场场地id
-      },
-      header: {
-        'Content-Type': 'application/json'
-      },
-      success: (res) => {  // 使用箭头函数，确保 this 指向当前页面实例
-        if (res.data.status === 'success') {
-          wx.showToast({
-            title: '送场接受成功',
-            icon: 'success'
-          });
-        } else {
-          wx.showToast({
-            title: res.data.message || '发生错误',
-            icon: 'none'
-          });
-        }
-      },
-      fail: () => {
-        wx.showToast({
-          title: '网络请求失败',
-          icon: 'none'
-        });
-      }
+  // 解析路由参数并初始化数据
+  parseRouteParams(options, myId) {
+    const { courtid, courtname, ownername, schoolname, timeid, date } = options;
+    
+    this.setData({
+      'userInfo.myId': myId,
+      'courtInfo.id': courtid,
+      'courtInfo.name': courtname || '未知场地',
+      'courtInfo.ownerName': ownername || '未知用户',
+      'courtInfo.school': schoolname || '未知学校',
+      'courtInfo.timeSlot': this.formatTimeSlot(timeid),
+      'courtInfo.date': this.formatDate(courtid) // 从courtid解析日期
     });
   },
-  gotoChat(){
-    wx.request({
-      url: 'http://123.60.86.239:8000/chat/send',
-      method: 'POST',
-      header: {
-          'Content-Type': 'application/json',
-      },
-      data: {
-          Sender_id: this.data.my_id,
-          Receiver_id: this.data.uploader_id,
-          Message_sent: '球友你好！' + '我想要你的' + this.data.courtid + '谢谢！',
-      },
-      success: (sendRes) => {
-          if (sendRes.data.status === 'success') {
-              // 消息发送成功，跳转到聊天界面
-              wx.showToast({
-                title: sendRes.data.message || '聊天添加成功！',
-                icon: 'none',
-              });
-              wx.navigateTo({
-                  url: '/pages/5-conversation/conversation?sender_id='+ this.data.my_id + '&receiver_id=' + this.data.uploader_id,
-              },
-              );
-          } else {
-              wx.showToast({
-                  title: sendRes.data.message || '消息发送失败',
-                  icon: 'none',
-              });
-          }
-      },
-      fail: () => {
-          wx.showToast({
-              title: '发送消息请求失败',
-              icon: 'none',
-          });
-      },
-  });
+
+  // 格式化时间段 (8 -> "9:00 - 10:00")
+  formatTimeSlot(timeId) {
+    const startHour = Number(timeId) + 9;
+    return `${startHour}:00 - ${startHour + 1}:00`;
+  },
+
+  // 从courtid解析日期 (court-2023-06-15-8-1 -> "2023年06月15日")
+  formatDate(courtId) {
+    if (!courtId) return '';
+    const parts = courtId.split('-');
+    if (parts.length >= 4) {
+      return `${parts[1]}年${parts[2]}月${parts[3]}日`;
+    }
+    return courtId;
+  },
+
+  // 获取场地拥有者ID
+  async fetchCourtOwner() {
+    this.setData({ loading: true });
+    
+    try {
+      const { request } = await import('../../utils/api');
+      const res = await request({
+        urlPath: '/GetCourtOwner',
+        method: 'POST',
+        data: { court_id: this.data.courtInfo.id }
+      });
+
+      if (res.ecode === 0 && res.Data?.owner_id) {
+        this.setData({ 'userInfo.ownerId': res.Data.owner_id });
+        await this.acceptOffer();
+      } else {
+        throw new Error(res.msg || '获取拥有者信息失败');
+      }
+    } catch (err) {
+      wx.showToast({ title: err.message, icon: 'none' });
+    } finally {
+      this.setData({ loading: false });
+    }
+  },
+
+  // 接受场地赠送
+  async acceptOffer() {
+    try {
+      const { request } = await import('../../utils/api');
+      const res = await request({
+        urlPath: '/AcceptCourtOffer',
+        method: 'POST',
+        data: {
+          student_id: this.data.userInfo.myId,
+          court_id: this.data.courtInfo.id
+        }
+      });
+
+      if (res.ecode !== 0) {
+        throw new Error(res.msg || '接受场地失败');
+      }
+      wx.showToast({ title: '接受成功', icon: 'success' });
+    } catch (err) {
+      wx.showToast({ title: err.message, icon: 'none' });
+    }
+  },
+
+  // 跳转到聊天页面
+  async navigateToChat() {
+    try {
+      const { request } = await import('../../utils/api');
+      
+      // 1. 发送初始消息
+      const message = `您好，我想接受您赠送的${this.data.courtInfo.name}场地（${this.data.courtInfo.date} ${this.data.courtInfo.timeSlot}）`;
+      await request({
+        urlPath: '/SendMessage',
+        method: 'POST',
+        data: {
+          chat_id: `${this.data.userInfo.myId}-${this.data.userInfo.ownerId}`,
+          sender_id: this.data.userInfo.myId,
+          content: message,
+          content_type: 0 // 文本消息
+        }
+      });
+
+      // 2. 跳转聊天页
+      wx.navigateTo({
+        url: `/pages/5-conversation/conversation?sender_id=${this.data.userInfo.myId}&receiver_id=${this.data.userInfo.ownerId}`
+      });
+      
+    } catch (err) {
+      wx.showToast({ title: '发起聊天失败', icon: 'none' });
+    }
   }
 });

@@ -1,147 +1,103 @@
 // pages/6-PersonInfo/6-PersonInfo.js
 Page({
-  data: {
-    student_id:0,
-    Student_name:'',
-    profileurl: '', // 默认头像路径
-    nickname: '', // 用户昵称
-    phone: '', // 手机号
-    credit: 100, // 信誉分，默认值为100
-    levels: ['入门', '练习者', '大佬'], // 羽毛球水平选项
-    levelIndex: 0 // 默认选中第一个选项
-  },
+    data: {
+      profileurl: '/images/default-avatar.png',
+      nickname: '',
+      phone: '',
+      credit: 100,
+      levelIndex: 0,
+      levels: ["入门", "初级", "中级", "高级", "专业"]
+    },
   
-  onLoad(){
-    wx.getStorage({key: 'student_id',success: (res) => {
-      this.data.student_id=res.data
-      //console.log('获取到学号:', this.data.student_id);
-      this.initPerson()
+    onLoad() {
+      this.loadUserProfile();
     },
-    fail: () => {wx.showToast({title: '未登录或学号未找到',icon: 'none'});}});
-  },
-
-  onShow(){
-    wx.getStorage({key: 'student_id',success: (res) => {
-      this.data.student_id=res.data
-      //console.log('获取到学号:', this.data.student_id);
-      //this.initPerson()
-      //wx.getStorage({key:'profileurl',success:(res)=>{
-      //  console.log(res.data.profileurl)
-      //  this.setData({profileurl:res.data.profileurl})
-      //}})
-    },
-    fail: () => {wx.showToast({title: '未登录或学号未找到',icon: 'none'});}});
-  },
-
-  initPerson(){
-    wx.request({
-      url: 'http://123.60.86.239:8000/student/find', // 替换后台API地址
-      method: 'POST',
-      data:{
-        search_id:this.data.student_id
-      },
-      success: (res) => {
-        if (res.data.status=='success') {
-          //console.log(res.data.data)
-          this.setData({
-            student_id:res.data.data[0],
-            Student_name:res.data.data[1],
-            profileurl:res.data.data[2],
-            nickname:res.data.data[3],
-            credit: res.data.data[4],
-            levelIndex : res.data.data[5],
-            status: res.data.data[6],
-            phone:res.data.data[7]
-          });
-          this.getUrl()
+  
+    // 加载用户信息（示例，需要实现GetStudentProfile接口）
+    async loadUserProfile() {
+      wx.showLoading({ title: '加载中...', mask: true });
+      
+      try {
+        const { request } = await import('../../utils/api');
+        const res = await request({
+          urlPath: '/GetStudentProfile', // 需要后端实现此接口
+          method: 'GET'
+        });
+        
+        if (res.ecode === 0) {
+          this.updateProfileUI(res.Data);
+        } else {
+          wx.showToast({ title: res.msg || '加载失败', icon: 'none' });
         }
-      },
-      fail: (err) => {
-        console.error("Failed to fetch lost and found items:", err);
-      }
-    });
-  },
-
-  onNicknameInput: function(e) {
-    this.setData({
-      nickname: e.detail.value
-    });
-  },
-  
-  onPhoneInput: function(e) {
-    this.setData({
-      phone: e.detail.value
-    });
-  },
-  
-  onLevelChange: function(e) {
-    this.setData({
-      levelIndex: e.detail.value
-    });
-  },
-  
-  changeAvatar: function() {
-    // 打开选择图片界面的逻辑
-    wx.chooseMedia({
-      count:1,
-      mediaType:['image'],
-      sourceType:['album','camera'],
-      camera:'back',
-      success: (res) => {
-        const tempFilePath = res.tempFiles[0].tempFilePath;
-        wx.showLoading({
-          title: '正在上传图片',mask:true
-        })
-        this.uploadImage(tempFilePath);
-      }
-    });
-  },
-
-  uploadImage(fp){
-    wx.uploadFile({
-      filePath: fp,
-      name: 'photo',
-      url: 'http://123.60.86.239:8000/upload/profile',
-      formData:{
-        filename:this.data.student_id.toString()+'.png'
-      },
-      success:(res)=>{console.log(res.data);
-        let jo = JSON.parse(res.data)
-        this.setData({profileurl:jo.profileurl})
-        wx.setStorage({
-          key: 'profileurl',
-          data: jo.profileurl,
-          success: () => {console.log('profileurl 已存储',jo.profileurl);wx.hideLoading();}
-        });
-      },
-      fail:(err)=>{console.log(err)
+      } catch (err) {
+        wx.showToast({ title: '网络错误', icon: 'none' });
+      } finally {
         wx.hideLoading();
-        wx.showToast({
-          title: '上传失败',
-          icon: 'none'
-        });
       }
-    })
-  },
+    },
   
-  saveUserInfo: function() {
-    wx.showLoading({ title: '保存中', mask: true });
-    const { nickname, phone, levelIndex } = this.data;
+    // 更新UI数据
+    updateProfileUI(profile) {
+      this.setData({
+        profileurl: profile.avatarUrl || this.data.profileurl,
+        nickname: profile.nickname || '',
+        phone: profile.phone || '',
+        credit: profile.credit || 100,
+        levelIndex: Math.max(0, this.data.levels.indexOf(profile.level || ''))
+      });
+    },
   
-    // 构建请求体
-    const updateData = {
-      nickname,
-      phone,
-      // 注意：levelIndex 没有字段映射，请确认后端是否支持该字段
-    };
+    // 修改头像（独立接口示例）
+    async changeAvatar() {
+      try {
+        const res = await wx.chooseImage({
+          count: 1,
+          sizeType: ['compressed'],
+          sourceType: ['album', 'camera']
+        });
+        
+        const { request } = await import('../../utils/api');
+        const uploadRes = await request({
+          urlPath: '/UploadAvatar', // 需要后端实现此接口
+          method: 'POST',
+          header: { 'Content-Type': 'multipart/form-data' },
+          data: {
+            file: res.tempFilePaths[0]
+          }
+        });
+        
+        if (uploadRes.ecode === 0) {
+          this.setData({ profileurl: uploadRes.Data.newUrl });
+          wx.showToast({ title: '头像更新成功', icon: 'success' });
+        }
+      } catch (err) {
+        wx.showToast({ title: '上传失败', icon: 'none' });
+      }
+    },
   
-    // 使用 UpdateStudentProfile 接口
-    import('../../utils/api').then(({ request }) => {
-      request({
-        urlPath: '/UpdateStudentProfile',
-        method: 'PUT',
-        data: updateData
-      }).then(res => {
+    // 输入处理
+    onNicknameInput: (e) => this.setData({ nickname: e.detail.value }),
+    onPhoneInput: (e) => this.setData({ phone: e.detail.value }),
+    onLevelChange: (e) => this.setData({ levelIndex: e.detail.value }),
+  
+    // 保存信息（使用已实现的UpdateStudentProfile接口）
+    async saveUserInfo() {
+      wx.showLoading({ title: '保存中...', mask: true });
+      
+      try {
+        const { nickname, phone, levelIndex, levels } = this.data;
+        const { request } = await import('../../utils/api');
+        
+        const res = await request({
+          urlPath: '/UpdateStudentProfile',
+          method: 'POST', // 根据接口定义使用POST
+          data: {
+            nickname,
+            phone,
+            // level: levels[levelIndex] // 根据实际接口决定是否包含
+          }
+        });
+  
         if (res.ecode === 0) {
           wx.showToast({ title: '保存成功', icon: 'success' });
         } else {
@@ -151,30 +107,14 @@ Page({
             showCancel: false
           });
         }
-      }).catch(err => {
+      } catch (err) {
         wx.showModal({
           title: '网络错误',
-          content: '无法连接到服务器，请稍后重试',
+          content: '无法连接到服务器',
           showCancel: false
         });
-      }).finally(() => {
+      } finally {
         wx.hideLoading();
-      });
-    });
-  },
-  
-  getUrl(){
-    console.log(this.data.student_id)
-          wx.request({
-            url: 'http://123.60.86.239:8000/upload/find_profile',
-            method:'POST',
-            data:{student_id:this.data.student_id.toString()+'.png'},
-            success:(res)=>{
-              if(res.statusCode==200){
-              this.setData({profileurl:res.data.imageUrl})
-              console.log(this.data.profileurl)}
-            },
-            fail:(err)=>{console.error("Failed to fetch lost and found items:", err);}
-          })
-  },
-});
+      }
+    }
+  });

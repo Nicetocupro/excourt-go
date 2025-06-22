@@ -1,57 +1,80 @@
+// pages/6.5-MyClaim/MyClaim.js
 Page({
   data: {
-    Student_id:'',
-    historyRecords: [] // 初始为空，由后端数据填充
+    Student_id: '',
+    historyRecords: [],
+    loading: false
   },
 
-  onLoad: function() {
-    wx.getStorage({key: 'student_id',success: (res) => {
-      this.setData({Student_id: res.data});
-      console.log(this.data.Student_id)
-      this.fetchHistoryRecords();
-      
-    },
-    fail: () => {wx.showToast({title: '未登录或学号未找到',icon: 'none'});}});
+  async onLoad() {
+    try {
+      const res = wx.getStorageSync('student_id');
+      this.setData({ Student_id: res });
+      await this.fetchHistoryRecords();
+    } catch (err) {
+      wx.showToast({ title: '未登录或学号未找到', icon: 'none' });
+    }
+  },
+
+  async fetchHistoryRecords() {
+    this.setData({ loading: true });
     
+    try {
+      const { request } = await import('../../utils/api');
+      const res = await request({
+        urlPath: '/GetApplyRecords',
+        method: 'POST',
+        data: {
+          student_id: this.data.Student_id,
+          // 可添加分页参数
+          // page_number: 1,
+          // page_size: 20
+        }
+      });
+
+      if (res.ecode === 0) {
+        this.processRecords(res.Data?.records || []);
+      } else {
+        wx.showToast({ title: res.msg || '获取数据失败', icon: 'none' });
+      }
+    } catch (err) {
+      wx.showToast({ title: '网络请求失败', icon: 'none' });
+      console.error("获取历史记录失败:", err);
+    } finally {
+      this.setData({ loading: false });
+    }
   },
 
-  fetchHistoryRecords: function() {
-    const that = this;
-    wx.request({
-      url: 'http://123.60.86.239:8000/student/get_apply', // 替换为你的后端 API 地址
-      method: 'POST',
-      header: {
-        'content-type': 'application/json' // 根据需要设置请求头
-      },
-      data: {
-        my_id: this.data.Student_id // 替换为用户的实际 ID
-      },
-      success(res) {
-        if (res.data.status === 'success') {
-          console.log(res.data.data)
-          const records = res.data.data.map(item => ({
-            courtid_split: item.court_id.split('-'),
-            source: item.source,
-            status: item.status
-          }));
-          for(let i=0;i<records.length;i++){
-            records[i].courtid_split[5]++
-          }
-          console.log(records)
-          that.setData({ historyRecords: records });
-        } else {
-          wx.showToast({
-            title: '获取数据失败',
-            icon: 'none'
-          });
-        }
-      },
-      fail() {
-        wx.showToast({
-          title: '请求失败',
-          icon: 'none'
-        });
-      }
-    });
+  processRecords(records) {
+    const processed = records.map(item => ({
+      ...item,
+      // 处理court_id格式
+      courtParts: this.parseCourtId(item.court_id),
+      // 添加状态显示文本
+      statusText: this.getStatusText(item.status)
+    }));
+    this.setData({ historyRecords: processed });
+  },
+
+  parseCourtId(courtId) {
+    const parts = courtId.split('-');
+    return {
+      prefix: parts[0],
+      year: parts[1],
+      month: parts[2],
+      day: parts[3],
+      timeSlot: parts[4],
+      courtNo: parseInt(parts[5]) + 1 // 场地号+1
+    };
+  },
+
+  getStatusText(status) {
+    const statusMap = {
+      'pending': '审核中',
+      'approved': '已通过',
+      'rejected': '已拒绝'
+      // 可根据实际状态补充
+    };
+    return statusMap[status] || status;
   }
 });

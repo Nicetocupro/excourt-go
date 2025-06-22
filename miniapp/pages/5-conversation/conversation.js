@@ -1,185 +1,170 @@
-const { request } = require("../../utils/api");
-
+// pages/chat/chat.js
 Page({
     data: {
-        inputValue: "",
-        time: 0,
-        chatList: [], // 存储聊天记录
-        my_avatarUrl: "",
-        friend_avatarUrl: "",
-        sender_id: "",
-        receiver_id: ""
+      inputValue: "",
+      chatList: [],
+      my_avatarUrl: "",
+      friend_avatarUrl: "",
+      sender_id: "",
+      receiver_id: "",
+      loading: false
     },
-
-    onLoad(options) {
+  
+    async onLoad(options) {
+      this.setData({ 
+        sender_id: options.sender_id,
+        receiver_id: options.receiver_id
+      });
+  
+      await Promise.all([
+        this.fetchAvatars(),
+        this.fetchChatMessages()
+      ]);
+    },
+  
+    async onShow() {
+      await this.fetchChatMessages();
+    },
+  
+    // 统一获取头像
+    async fetchAvatars() {
+      try {
+        const { request } = await import('../../utils/api');
+        const [myRes, friendRes] = await Promise.all([
+          request({
+            urlPath: '/GetUserProfile',
+            method: 'POST',
+            data: { student_id: this.data.sender_id }
+          }),
+          request({
+            urlPath: '/GetUserProfile',
+            method: 'POST',
+            data: { student_id: this.data.receiver_id }
+          })
+        ]);
+  
         this.setData({
-            sender_id: options.sender_id,
-            receiver_id: options.receiver_id
+          my_avatarUrl: myRes.Data?.avatarUrl || '/images/default-avatar.png',
+          friend_avatarUrl: friendRes.Data?.avatarUrl || '/images/default-avatar.png'
         });
-
-        this.getmyUrl();
-        this.getfriendUrl();
-        this.getChatList();
+      } catch (err) {
+        console.error("获取头像失败:", err);
+      }
     },
-
-    onShow() {
-        this.getmyUrl();
-        this.getfriendUrl();
-        this.getChatList();
-    },
-
-    publishMessage() {
-        if (this.data.inputValue.trim() === "") {
-            wx.showToast({ icon: "none", title: '不能发送空消息' });
-            return;
-        }
-
-        const msg = {
+  
+    // 获取聊天记录
+    async fetchChatMessages() {
+      this.setData({ loading: true });
+      
+      try {
+        const { request } = await import('../../utils/api');
+        const res = await request({
+          urlPath: '/GetChatMessages',
+          method: 'POST',
+          data: {
             chat_id: `${this.data.sender_id}-${this.data.receiver_id}`,
-            sender_id: this.data.sender_id,
-            content: this.data.inputValue,
-            content_type: 0, // 文本类型
-        };
-
-        // 使用通用 request 函数调用 SendMessage 接口
-        request({
-            urlPath: '/SendMessage',
-            method: 'POST',
-            data: {
-                chat_id: msg.chat_id,
-                sender_id: msg.sender_id,
-                content: msg.content,
-                content_type: msg.content_type
-            }
-        }).then(res => {
-            if (res.ecode === 0) {
-                let chatList = this.data.chatList;
-                chatList.push(msg);
-                this.setData({
-                    chatList: chatList,
-                    inputValue: ''
-                });
-                wx.showToast({ title: '发送成功' });
-            } else {
-                wx.showToast({ title: res.msg || '发送失败', icon: 'none' });
-            }
-        }).catch(err => {
-            wx.showToast({ title: '请求失败', icon: 'none' });
-            console.error("发送消息失败:", err);
+            page_number: 1,
+            page_size: 50
+          }
         });
-    },
-
-    sendPhoto() {
-        wx.chooseMedia({
-            count: 1,
-            mediaType: ['image'],
-            sourceType: ['album', 'camera'],
-            camera: 'back',
-            success: (res) => {
-                const tempFilePath = res.tempFiles[0].tempFilePath;
-                wx.showLoading({ title: '正在上传图片', mask: true });
-                this.uploadImage(tempFilePath);
-            }
-        });
-    },
-
-    uploadImage(fp) {
-        // 文件上传暂未在 api-types.ts 中定义，保留原生 wx.uploadFile
-        wx.uploadFile({
-            filePath: fp,
-            name: 'photo',
-            url: 'http://123.60.86.239:8000/chat/sendphoto',
-            formData: {
-                Sender_id: this.data.sender_id,
-                Receiver_id: this.data.receiver_id
-            },
-            success: (res) => {
-                wx.hideLoading();
-                console.log(res.data);
-            },
-            fail: (err) => {
-                wx.hideLoading();
-                wx.showToast({ title: '上传失败', icon: 'none' });
-                console.error("上传图片失败:", err);
-            }
-        });
-    },
-
-    handleInput(e) {
-        clearTimeout(this.data.time);
-        const that = this;
-        const timer = setTimeout(() => {
-            that.getInputValue(e.detail.value);
-        }, 200);
-        this.setData({ time: timer });
-    },
-
-    getInputValue(value) {
-        this.setData({ inputValue: value });
-    },
-
-    getChatList() {
-        request({
-            urlPath: '/GetChatMessages',
-            method: 'POST',
-            data: {
-                chat_id: `${this.data.sender_id}-${this.data.receiver_id}`,
-                page_number: 1,
-                page_size: 50
-            }
-        }).then(res => {
-            if (res.ecode === 0 && res.Data?.messages) {
-                this.getUrl(res.Data.messages);
-            } else {
-                wx.showToast({ title: res.msg || '获取聊天记录失败', icon: 'none' });
-            }
-        }).catch(err => {
-            wx.showToast({ title: '请求失败', icon: 'none' });
-            console.error("获取聊天记录失败:", err);
-        });
-    },
-
-    getUrl(chatList) {
-        for (let i = 0; i < chatList.length; i++) {
-            if (chatList[i].content_type === 0) {
-                chatList[i].Message_type = 'text';
-            } else if (chatList[i].content_type === 1) {
-                chatList[i].Message_type = 'image';
-                chatList[i].url = chatList[i].content; // 假设 content 是图片链接
-            }
+  
+        if (res.ecode === 0) {
+          this.processMessages(res.Data?.messages || []);
         }
-        this.setData({ chatList });
+      } catch (err) {
+        wx.showToast({ title: '获取消息失败', icon: 'none' });
+        console.error("获取聊天记录失败:", err);
+      } finally {
+        this.setData({ loading: false });
+      }
     },
-
-    getmyUrl() {
-        wx.request({
-            url: 'http://123.60.86.239:8000/upload/find_profile',
-            method: 'POST',
-            data: { student_id: this.data.sender_id + '.png' },
-            success: (res) => {
-                if (res.statusCode === 200) {
-                    this.setData({ my_avatarUrl: res.data.imageUrl });
-                }
-            },
-            fail: (err) => {
-                console.error("获取头像失败:", err);
-            }
-        });
+  
+    // 处理消息数据
+    processMessages(messages) {
+      const processed = messages.map(msg => ({
+        ...msg,
+        Message_type: msg.content_type === 0 ? 'text' : 'image',
+        url: msg.content_type === 1 ? msg.content : undefined
+      }));
+      this.setData({ chatList: processed });
     },
-
-    getfriendUrl() {
-        wx.request({
-            url: 'http://123.60.86.239:8000/upload/find_profile',
-            method: 'POST',
-            data: { student_id: this.data.receiver_id + '.png' },
-            success: (res) => {
-                if (res.statusCode === 200) {
-                    this.setData({ friend_avatarUrl: res.data.imageUrl });
-                }
-            },
-            fail: (err) => {
-                console.error("获取好友头像失败:", err);
-            }
+  
+    // 输入处理
+    handleInput: debounce(function(e) {
+      this.setData({ inputValue: e.detail.value });
+    }, 200),
+  
+    // 发送文本消息
+    async publishMessage() {
+      const { inputValue, sender_id, receiver_id } = this.data;
+      if (!inputValue.trim()) {
+        wx.showToast({ icon: "none", title: '消息不能为空' });
+        return;
+      }
+  
+      try {
+        const { request } = await import('../../utils/api');
+        const res = await request({
+          urlPath: '/SendMessage',
+          method: 'POST',
+          data: {
+            chat_id: `${sender_id}-${receiver_id}`,
+            sender_id,
+            content: inputValue,
+            content_type: 0
+          }
         });
+  
+        if (res.ecode === 0) {
+          this.setData({ inputValue: '' });
+          await this.fetchChatMessages(); // 刷新消息列表
+        }
+      } catch (err) {
+        wx.showToast({ title: '发送失败', icon: 'none' });
+        console.error("发送消息失败:", err);
+      }
+    },
+  
+    // 发送图片
+    async sendPhoto() {
+      try {
+        const [mediaRes] = await wx.chooseMedia({
+          count: 1,
+          mediaType: ['image'],
+          sourceType: ['album', 'camera']
+        });
+  
+        wx.showLoading({ title: '上传中...', mask: true });
+        const { request } = await import('../../utils/api');
+        
+        const uploadRes = await request({
+          urlPath: '/UploadChatImage',
+          method: 'POST',
+          header: { 'Content-Type': 'multipart/form-data' },
+          data: {
+            file: mediaRes.tempFilePath,
+            sender_id: this.data.sender_id,
+            receiver_id: this.data.receiver_id
+          }
+        });
+  
+        if (uploadRes.ecode === 0) {
+          await this.fetchChatMessages(); // 刷新消息列表
+        }
+      } catch (err) {
+        wx.showToast({ title: '上传失败', icon: 'none' });
+        console.error("图片上传失败:", err);
+      } finally {
+        wx.hideLoading();
+      }
     }
-});
+  });
+  
+  // 防抖函数
+  function debounce(fn, delay) {
+    let timer = null;
+    return function(...args) {
+      clearTimeout(timer);
+      timer = setTimeout(() => fn.apply(this, args), delay);
+    };
+  }
